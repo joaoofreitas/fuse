@@ -23,6 +23,10 @@ class fuseApp extends Application.AppBase {
         return [ _view as fuseView ];
     }
 
+    function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
+        return [new fuseSettingsMenu(), new fuseSettingsDelegate()];
+    }
+
     // New app settings have been received so trigger a UI update
     function onSettingsChanged() as Void {
         if (_view != null) {

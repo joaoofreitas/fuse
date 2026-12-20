@@ -2,6 +2,7 @@ import Toybox.ActivityMonitor;
 import Toybox.Application;
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.SensorHistory;
 import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
@@ -21,6 +22,7 @@ class fuseView extends WatchUi.WatchFace {
     private const TICK = 0x1E201E;
     private const CHART_FILL = 0x2A2221;
     private const RESTING = 0xB3847E;
+    private const OUTLINE = 0x8C928D;
     private const AOD = 0x777777;
     private const RING_START = 240.97;
     private const RING_SWEEP = 302.2;
@@ -260,7 +262,7 @@ class fuseView extends WatchUi.WatchFace {
     }
 
     // Metric slot setting values: 0 steps, 1 kcal, 2 VO2, 3 floors, 4 distance, 5 active minutes,
-    // 6 stress, 7 recovery hours, 8 watch battery. Returns [label, value, icon].
+    // 6 stress, 7 recovery hours, 8 watch battery, 9 body battery. Returns [label, value, icon].
     private function metric(id as Number, info as ActivityMonitor.Info, profile as UserProfile.Profile) as Array<String> {
         if (id == 1) { return ["KCAL", number(info.calories), Icons.CALORIES]; }
         if (id == 2) { return ["VO2", number(profile.vo2maxRunning), Icons.VO2]; }
@@ -280,6 +282,14 @@ class fuseView extends WatchUi.WatchFace {
         }
         if (id == 6) { return ["STRESS", number(info.stressScore), Icons.STRESS]; }
         if (id == 7) { return ["RECOVERY", number(info.timeToRecovery), Icons.RECOVERY]; }
+        if (id == 9) {
+            var level = null;
+            if (SensorHistory has :getBodyBatteryHistory) {
+                var sample = SensorHistory.getBodyBatteryHistory({:period => 1}).next();
+                if (sample != null && sample.data != null) { level = (sample.data as Numeric).toNumber(); }
+            }
+            return ["BODY BATT", number(level), Icons.BODY_BATTERY];
+        }
         if (id == 8) { return ["BATTERY", System.getSystemStats().battery.format("%d") + "%", Icons.BATTERY_FULL]; }
         return ["STEPS", number(info.steps), Icons.STEPS];
     }
@@ -349,7 +359,17 @@ class fuseView extends WatchUi.WatchFace {
         } else {
             centered(dc, 227, 249, _timeFont, time, ON_SURFACE);
         }
-        centered(dc, 227, 287, _bodyFont, dateText, ON_SURFACE_VARIANT);
+        // Stitch date row: date, 14 px, dot, 14 px, alarm icon. Next-alarm time has no Connect IQ API.
+        if (System.getDeviceSettings().alarmCount > 0) {
+            var dateWidth = width(dc, dateText, _bodyFont);
+            var dotWidth = width(dc, "\u00b7", _bodyFont);
+            var dateLeft = 227 - (dateWidth + 28 + dotWidth + 16) / 2.0;
+            text(dc, dateLeft, 287, _bodyFont, dateText, ON_SURFACE_VARIANT);
+            text(dc, dateLeft + dateWidth + 14, 287, _bodyFont, "\u00b7", OUTLINE);
+            icon(dc, dateLeft + dateWidth + 28 + dotWidth, 274, _iconFont, 16, Icons.ALARM, SECONDARY);
+        } else {
+            centered(dc, 227, 287, _bodyFont, dateText, ON_SURFACE_VARIANT);
+        }
 
         var columns = [139.5, 227, 314.5];
         var colors = [accent, SECONDARY, TERTIARY];

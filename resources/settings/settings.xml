@@ -28,6 +28,7 @@
             <listEntry value="6">@Strings.MetricStress</listEntry>
             <listEntry value="7">@Strings.MetricRecovery</listEntry>
             <listEntry value="8">@Strings.MetricBattery</listEntry>
+            <listEntry value="9">@Strings.MetricBodyBattery</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.Metric2" title="@Strings.Metric2Title">
@@ -41,6 +42,7 @@
             <listEntry value="6">@Strings.MetricStress</listEntry>
             <listEntry value="7">@Strings.MetricRecovery</listEntry>
             <listEntry value="8">@Strings.MetricBattery</listEntry>
+            <listEntry value="9">@Strings.MetricBodyBattery</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.Metric3" title="@Strings.Metric3Title">
@@ -54,6 +56,7 @@
             <listEntry value="6">@Strings.MetricStress</listEntry>
             <listEntry value="7">@Strings.MetricRecovery</listEntry>
             <listEntry value="8">@Strings.MetricBattery</listEntry>
+            <listEntry value="9">@Strings.MetricBodyBattery</listEntry>
         </settingConfig>
     </setting>
 

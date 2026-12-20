@@ -24,5 +24,6 @@
     <string id="MetricStress">Stress</string>
     <string id="MetricRecovery">Recovery Time</string>
     <string id="MetricBattery">Watch Battery</string>
+    <string id="MetricBodyBattery">Body Battery</string>
 
 </strings>
