@@ -12,7 +12,7 @@ function settingsOptions() as Dictionary<String, Array<Array>> {
     var zones = [[0, 1], [Rez.Strings.ZoneMetrics, Rez.Strings.ZoneChart]];
     var charts = [[0, 1, 2, 3, 4, 5, 6, 7],
                   [Rez.Strings.ChartHeartRate, Rez.Strings.MetricBodyBattery, Rez.Strings.MetricStress,
-                   Rez.Strings.ChartPulseOx, Rez.Strings.ChartElevation, Rez.Strings.ChartPressure,
+                   Rez.Strings.ChartPulseOx, Rez.Strings.ChartElevation, Rez.Strings.ChartLoad,
                    Rez.Strings.ChartTemperature, Rez.Strings.ChartSteps]];
     return {
         "AccentColor" => [[0xB6D4C3, 0xD7C3B0, 0xE2A199, 0xDBE3EE],

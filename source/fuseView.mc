@@ -31,7 +31,7 @@ class fuseView extends WatchUi.WatchFace {
     private const CHART_UNIT_X = 1.1538;
     private const CHART_UNIT_Y = 0.875;
     // Per chart source (see fuseHistory): smallest y range in source units, so flat data stays flat.
-    private const CHART_SPAN = [20, 20, 20, 10, 20, 400, 4];
+    private const CHART_SPAN = [20, 20, 20, 10, 20, 0, 4];
 
     private var _sleeping as Boolean = false;
     private var _chartTop as Number = 104;
@@ -105,7 +105,7 @@ class fuseView extends WatchUi.WatchFace {
         return y(_chartTop + value * CHART_UNIT_Y);
     }
 
-    // Line chart over the window (bars for daily steps) with an optional dashed reference line.
+    // Line chart over the window (bars for daily steps and load) with an optional dashed reference line.
     private function drawChart(dc as Dc, top as Number, values as Array<Float?>, reference as Numeric?,
                                span as Numeric, bars as Boolean) as Void {
         _chartTop = top;
@@ -234,7 +234,7 @@ class fuseView extends WatchUi.WatchFace {
             statute = System.getDeviceSettings().elevationUnits == System.UNIT_STATUTE;
             return [Icons.ELEVATION, rounded(value != null && statute ? value * 3.28084 : value), statute ? "FT" : "M"];
         }
-        if (source == 5) { return [Icons.PRESSURE, rounded(value != null ? value / 100 : null), "HPA"]; }
+        if (source == 5) { return [Icons.LOAD, rounded(value), "LOAD"]; }
         if (source == 6) {
             statute = System.getDeviceSettings().temperatureUnits == System.UNIT_STATUTE;
             return [Icons.TEMPERATURE, rounded(value != null && statute ? value * 1.8 + 32 : value),
@@ -392,7 +392,10 @@ class fuseView extends WatchUi.WatchFace {
             icon(dc, left, baseline - 28, _iconFont, 28, header[0], TERTIARY);
             text(dc, left + 34, baseline, _metricFont, header[1], ON_SURFACE);
             text(dc, left + 40 + valueWidth, baseline, _labelFont, header[2], TERTIARY);
-            if (source == 7) {
+            if (source == 5) {
+                var goal = info.activeMinutesWeekGoal;
+                drawChart(dc, top ? 104 : 308, history.values, goal != null ? goal / 7 : null, 0, true);
+            } else if (source == 7) {
                 drawChart(dc, top ? 104 : 308, history.values, info.stepGoal, 0, true);
             } else {
                 drawChart(dc, top ? 104 : 308, history.values, source == 0 ? profile.restingHeartRate : null,

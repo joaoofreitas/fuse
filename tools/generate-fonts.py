@@ -101,7 +101,7 @@ ICONS = [
     ("FOG", "foggy", 0xE818),
     ("HUMIDITY", "water_drop", 0xE798),
     ("NIGHT", "mode_night", 0xF036),
-    ("PRESSURE", "speed", 0xE9E4),
+    ("LOAD", "speed", 0xE9E4),
 ]
 ICON_LETTERS = UPPER + UPPER.lower()
 

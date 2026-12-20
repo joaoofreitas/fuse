@@ -4,7 +4,9 @@ import Toybox.SensorHistory;
 import Toybox.Time;
 
 // Chart sources (TopChart/BottomChart setting): 0 heart rate, 1 body battery, 2 stress, 3 SpO2,
-// 4 elevation (m), 5 pressure (Pa), 6 temperature (C), 7 steps per day for the last 7 days.
+// 4 elevation (m), 5 training load per day, 6 temperature (C), 7 steps per day; 5 and 7 cover 7 days.
+// Training load is Garmin's intensity-minute score (moderate + 2 x vigorous): the SDK exposes no
+// acute load.
 // Values are bucket averages oldest first; null marks a bucket with no samples.
 class fuseHistory {
     var values as Array<Float?> = [];
@@ -35,10 +37,10 @@ class fuseHistory {
             values = [];
             latest = null;
         }
-        if (_scan == null && (_updated == 0 || now - _updated >= (source == 7 ? 60 : 300) || now < _updated)) {
+        if (_scan == null && (_updated == 0 || now - _updated >= (source == 5 || source == 7 ? 60 : 300) || now < _updated)) {
             _updated = now;
-            if (source == 7) {
-                readSteps(now);
+            if (source == 5 || source == 7) {
+                readDays(source, now);
                 return;
             }
             _scan = iterator(source, new Time.Duration(hours * 3600));
@@ -63,7 +65,6 @@ class fuseHistory {
         if (source == 2 && SensorHistory has :getStressHistory) { return SensorHistory.getStressHistory(options); }
         if (source == 3 && SensorHistory has :getOxygenSaturationHistory) { return SensorHistory.getOxygenSaturationHistory(options); }
         if (source == 4 && SensorHistory has :getElevationHistory) { return SensorHistory.getElevationHistory(options); }
-        if (source == 5 && SensorHistory has :getPressureHistory) { return SensorHistory.getPressureHistory(options); }
         if (source == 6 && SensorHistory has :getTemperatureHistory) { return SensorHistory.getTemperatureHistory(options); }
         return null;
     }
@@ -113,17 +114,25 @@ class fuseHistory {
     }
 
     // ActivityMonitor.getHistory holds up to 7 previous days, newest first; today comes from Info.
-    private function readSteps(now as Number) as Void {
+    private function readDays(source as Number, now as Number) as Void {
         var days = ActivityMonitor.getHistory();
         var result = new Array<Float?>[7];
         for (var i = 0; i < 6 && i < days.size(); i += 1) {
-            var steps = days[i].steps;
-            if (steps != null) { result[5 - i] = steps.toFloat(); }
+            result[5 - i] = source == 7 ? toFloat(days[i].steps) : load(days[i].activeMinutes);
         }
-        var today = ActivityMonitor.getInfo().steps;
-        result[6] = today != null ? today.toFloat() : null;
+        var info = ActivityMonitor.getInfo();
+        result[6] = source == 7 ? toFloat(info.steps) : load(info.activeMinutesDay);
         values = result;
         latest = result[6];
         latestTime = now;
+    }
+
+    private function load(minutes as ActivityMonitor.ActiveMinutes?) as Float? {
+        if (minutes == null || minutes.moderate == null || minutes.vigorous == null) { return null; }
+        return (minutes.moderate + 2 * minutes.vigorous).toFloat();
+    }
+
+    private function toFloat(value as Number?) as Float? {
+        return value != null ? value.toFloat() : null;
     }
 }

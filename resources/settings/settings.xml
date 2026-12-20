@@ -30,7 +30,7 @@
             <listEntry value="2">@Strings.MetricStress</listEntry>
             <listEntry value="3">@Strings.ChartPulseOx</listEntry>
             <listEntry value="4">@Strings.ChartElevation</listEntry>
-            <listEntry value="5">@Strings.ChartPressure</listEntry>
+            <listEntry value="5">@Strings.ChartLoad</listEntry>
             <listEntry value="6">@Strings.ChartTemperature</listEntry>
             <listEntry value="7">@Strings.ChartSteps</listEntry>
         </settingConfig>
@@ -90,7 +90,7 @@
             <listEntry value="2">@Strings.MetricStress</listEntry>
             <listEntry value="3">@Strings.ChartPulseOx</listEntry>
             <listEntry value="4">@Strings.ChartElevation</listEntry>
-            <listEntry value="5">@Strings.ChartPressure</listEntry>
+            <listEntry value="5">@Strings.ChartLoad</listEntry>
             <listEntry value="6">@Strings.ChartTemperature</listEntry>
             <listEntry value="7">@Strings.ChartSteps</listEntry>
         </settingConfig>
