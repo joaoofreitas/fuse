@@ -64,6 +64,8 @@ class fuseSettingsMenu extends WatchUi.Menu2 {
         }
         addItem(new WatchUi.ToggleMenuItem(Rez.Strings.ShowSecondsTitle, null, "ShowSeconds",
                                            Application.Properties.getValue("ShowSeconds") as Boolean, null));
+        addItem(new WatchUi.ToggleMenuItem(Rez.Strings.DateAboveTitle, null, "DateAbove",
+                                           Application.Properties.getValue("DateAbove") as Boolean, null));
     }
 }
 

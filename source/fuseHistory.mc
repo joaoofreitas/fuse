@@ -20,6 +20,8 @@ class fuseHistory {
     var values as Array<Float?> = [];
     var latest as Float? = null;
     var latestTime as Number = 0;
+    // Load ratio only: days of scores still needed before today's ratio exists.
+    var daysLeft as Number = 0;
 
     private var _source as Number = -1;
     private var _hours as Number = 0;
@@ -228,6 +230,11 @@ class fuseHistory {
                 result[i] = acute / (chronic * 7 / chronicDays);
             }
         }
+        var saved = 0;
+        for (var d = today - 27; d <= today; d += 1) {
+            if (scores[d] != null) { saved += 1; }
+        }
+        daysLeft = saved >= 14 ? 0 : 14 - saved;
         values = result;
         latest = result[6];
         latestTime = now;

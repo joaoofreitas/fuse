@@ -39,6 +39,9 @@
     <setting propertyKey="@Properties.ShowSeconds" title="@Strings.ShowSecondsTitle">
         <settingConfig type="boolean" />
     </setting>
+    <setting propertyKey="@Properties.DateAbove" title="@Strings.DateAboveTitle">
+        <settingConfig type="boolean" />
+    </setting>
     <setting propertyKey="@Properties.TopZone" title="@Strings.TopZoneTitle">
         <settingConfig type="list">
             <listEntry value="0">@Strings.ZoneMetrics</listEntry>

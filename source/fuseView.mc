@@ -392,12 +392,17 @@ class fuseView extends WatchUi.WatchFace {
             dc.setAntiAlias(true);
         }
 
+        // Date below (default) or above the time; the 164-296 block keeps its size and spacing.
+        var dateAbove = Application.Properties.getValue("DateAbove") as Boolean;
+        var timeBaseline = dateAbove ? 296 : 258;
+        var dateBaseline = dateAbove ? 184 : 296;
+
         if (_sleeping) {
             // AMOLED burn-in: Garmin recommends moving static content up to 4 px each minute.
             var dx = (clock.min % 3 - 1) * 4;
             var dy = (clock.min / 3 % 3 - 1) * 4;
-            centered(dc, 227 + dx, 258 + dy, _timeFont, time, AOD);
-            centered(dc, 227 + dx, 296 + dy, _bodyFont, dateText, AOD);
+            centered(dc, 227 + dx, timeBaseline + dy, _timeFont, time, AOD);
+            centered(dc, 227 + dx, dateBaseline + dy, _bodyFont, dateText, AOD);
             return;
         }
 
@@ -410,17 +415,19 @@ class fuseView extends WatchUi.WatchFace {
         drawZone(dc, true, now, info, profile, accent);
 
         // Time row: digits are centred; seconds hang off the right, top-aligned with a 6 px gap.
-        centered(dc, 227, 258, _timeFont, time, ON_SURFACE);
+        centered(dc, 227, timeBaseline, _timeFont, time, ON_SURFACE);
         if (Application.Properties.getValue("ShowSeconds") as Boolean) {
-            text(dc, 227 + width(dc, time, _timeFont) / 2.0 + 6, 192, _metricFont, clock.sec.format("%02d"), accent);
+            text(dc, 227 + width(dc, time, _timeFont) / 2.0 + 6, timeBaseline - 66, _metricFont,
+                 clock.sec.format("%02d"), accent);
         }
         // Date row: date centred under the time digits; dot and 28 px alarm icon hang off the right
         // with 12 px gaps. Next-alarm time has no Connect IQ API.
-        centered(dc, 227, 296, _bodyFont, dateText, ON_SURFACE_VARIANT);
+        centered(dc, 227, dateBaseline, _bodyFont, dateText, ON_SURFACE_VARIANT);
         if (System.getDeviceSettings().alarmCount > 0) {
             var dotLeft = 227 + width(dc, dateText, _bodyFont) / 2.0 + 12;
-            text(dc, dotLeft, 296, _bodyFont, "\u00b7", OUTLINE);
-            icon(dc, dotLeft + width(dc, "\u00b7", _bodyFont) + 12, 272, _iconFont, 28, Icons.ALARM, SECONDARY);
+            text(dc, dotLeft, dateBaseline, _bodyFont, "\u00b7", OUTLINE);
+            icon(dc, dotLeft + width(dc, "\u00b7", _bodyFont) + 12, dateBaseline - 24, _iconFont, 28, Icons.ALARM,
+                 SECONDARY);
         }
 
         drawZone(dc, false, now, info, profile, accent);
@@ -444,7 +451,10 @@ class fuseView extends WatchUi.WatchFace {
             icon(dc, left, baseline - 28, _iconFont, 28, header[0], color);
             text(dc, left + 34, baseline, _metricFont, header[1], ON_SURFACE);
             text(dc, left + 40 + valueWidth, baseline, _labelFont, header[2], color);
-            if (source == 7) {
+            if (source == 5 && history.latest == null && history.daysLeft > 0) {
+                centered(dc, 227, (top ? 104 : 308) + 28, _labelFont,
+                         "READY IN " + history.daysLeft + (history.daysLeft == 1 ? " DAY" : " DAYS"), ON_SURFACE_VARIANT);
+            } else if (source == 7) {
                 drawChart(dc, top ? 104 : 308, history.values, info.stepGoal, 0, true, color);
             } else {
                 // Reference line: resting heart rate, or a balanced load ratio of 1.0.

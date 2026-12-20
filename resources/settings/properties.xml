@@ -4,6 +4,7 @@
     <property id="AccentColor" type="number">0xB6D4C3</property>
     <property id="Ring" type="number">1</property>
     <property id="ChartColor" type="number">0xFFBCB4</property>
+    <property id="DateAbove" type="boolean">false</property>
     <property id="ShowSeconds" type="boolean">true</property>
     <property id="TopZone" type="number">1</property>
     <property id="TopChart" type="number">0</property>
