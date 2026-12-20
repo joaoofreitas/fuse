@@ -33,7 +33,7 @@
     <string id="ChartHeartRate">Heart Rate</string>
     <string id="ChartPulseOx">Pulse Ox</string>
     <string id="ChartElevation">Elevation</string>
-    <string id="ChartLoad">Training Load (7 Days)</string>
+    <string id="ChartLoad">Load Ratio (7 Days)</string>
     <string id="ChartTemperature">Temperature</string>
     <string id="ChartSteps">Steps (7 Days)</string>
     <string id="MetricSteps">Steps</string>

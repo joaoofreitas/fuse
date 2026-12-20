@@ -29,7 +29,7 @@ class fuseView extends WatchUi.WatchFace {
     private const CHART_UNIT_X = 1.1538;
     private const CHART_UNIT_Y = 0.875;
     // Per chart source (see fuseHistory): smallest y range in source units, so flat data stays flat.
-    private const CHART_SPAN = [20, 20, 20, 10, 20, 20, 4];
+    private const CHART_SPAN = [20, 20, 20, 10, 20, 0.6, 4];
 
     private var _sleeping as Boolean = false;
     private var _chartTop as Number = 104;
@@ -243,7 +243,7 @@ class fuseView extends WatchUi.WatchFace {
             statute = System.getDeviceSettings().elevationUnits == System.UNIT_STATUTE;
             return [Icons.ELEVATION, rounded(value != null && statute ? value * 3.28084 : value), statute ? "FT" : "M"];
         }
-        if (source == 5) { return [Icons.LOAD, rounded(value), "LOAD"]; }
+        if (source == 5) { return [Icons.LOAD, value == null ? "--" : value.format("%.2f"), "LOAD RATIO"]; }
         if (source == 6) {
             statute = System.getDeviceSettings().temperatureUnits == System.UNIT_STATUTE;
             return [Icons.TEMPERATURE, rounded(value != null && statute ? value * 1.8 + 32 : value),
@@ -447,10 +447,8 @@ class fuseView extends WatchUi.WatchFace {
             if (source == 7) {
                 drawChart(dc, top ? 104 : 308, history.values, info.stepGoal, 0, true, color);
             } else {
-                // Reference line: resting heart rate, or the weekly intensity goal per day for load.
-                var reference = source == 0 ? profile.restingHeartRate : null;
-                var weekGoal = info.activeMinutesWeekGoal;
-                if (source == 5 && weekGoal != null) { reference = weekGoal / 7; }
+                // Reference line: resting heart rate, or a balanced load ratio of 1.0.
+                var reference = source == 0 ? profile.restingHeartRate : (source == 5 ? 1.0 : null);
                 drawChart(dc, top ? 104 : 308, history.values, reference, CHART_SPAN[source], false, color);
             }
             return;
