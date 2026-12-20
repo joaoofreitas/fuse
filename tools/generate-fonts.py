@@ -47,7 +47,7 @@ SPECS = [
     ("time", "BarlowCondensed-Bold.ttf", 132, DIGITS + ":", True, 0),
     ("metric", "BarlowCondensed-SemiBold.ttf", 40, DIGITS + ",.%-KM", True, 0),
     ("body", "BarlowCondensed-Medium.ttf", 28, UPPER + DIGITS + " :-\u00b7", True, 0),
-    ("label", "BarlowCondensed-SemiBold.ttf", 22, UPPER + DIGITS + " -", False, 1),
+    ("label", "BarlowCondensed-SemiBold.ttf", 22, UPPER + DIGITS + " -\u00b0", False, 1),
     ("widget_value", "BarlowCondensed-SemiBold.ttf", 34, DIGITS + ",.%-KM", True, 0),
     ("widget_label", "BarlowCondensed-SemiBold.ttf", 19, UPPER + DIGITS + " -", False, 1),
 ]
@@ -101,6 +101,7 @@ ICONS = [
     ("FOG", "foggy", 0xE818),
     ("HUMIDITY", "water_drop", 0xE798),
     ("NIGHT", "mode_night", 0xF036),
+    ("PRESSURE", "speed", 0xE9E4),
 ]
 ICON_LETTERS = UPPER + UPPER.lower()
 

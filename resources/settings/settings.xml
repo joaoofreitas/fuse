@@ -17,7 +17,25 @@
     <setting propertyKey="@Properties.ShowSeconds" title="@Strings.ShowSecondsTitle">
         <settingConfig type="boolean" />
     </setting>
-    <setting propertyKey="@Properties.Metric1" title="@Strings.Metric1Title">
+    <setting propertyKey="@Properties.TopZone" title="@Strings.TopZoneTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ZoneMetrics</listEntry>
+            <listEntry value="1">@Strings.ZoneChart</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.TopChart" title="@Strings.TopChartTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ChartHeartRate</listEntry>
+            <listEntry value="1">@Strings.MetricBodyBattery</listEntry>
+            <listEntry value="2">@Strings.MetricStress</listEntry>
+            <listEntry value="3">@Strings.ChartPulseOx</listEntry>
+            <listEntry value="4">@Strings.ChartElevation</listEntry>
+            <listEntry value="5">@Strings.ChartPressure</listEntry>
+            <listEntry value="6">@Strings.ChartTemperature</listEntry>
+            <listEntry value="7">@Strings.ChartSteps</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Top1" title="@Strings.Top1Title">
         <settingConfig type="list">
             <listEntry value="0">@Strings.MetricSteps</listEntry>
             <listEntry value="1">@Strings.MetricCalories</listEntry>
@@ -31,7 +49,7 @@
             <listEntry value="9">@Strings.MetricBodyBattery</listEntry>
         </settingConfig>
     </setting>
-    <setting propertyKey="@Properties.Metric2" title="@Strings.Metric2Title">
+    <setting propertyKey="@Properties.Top2" title="@Strings.Top2Title">
         <settingConfig type="list">
             <listEntry value="0">@Strings.MetricSteps</listEntry>
             <listEntry value="1">@Strings.MetricCalories</listEntry>
@@ -45,7 +63,67 @@
             <listEntry value="9">@Strings.MetricBodyBattery</listEntry>
         </settingConfig>
     </setting>
-    <setting propertyKey="@Properties.Metric3" title="@Strings.Metric3Title">
+    <setting propertyKey="@Properties.Top3" title="@Strings.Top3Title">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.MetricSteps</listEntry>
+            <listEntry value="1">@Strings.MetricCalories</listEntry>
+            <listEntry value="2">@Strings.MetricVO2Max</listEntry>
+            <listEntry value="3">@Strings.MetricFloors</listEntry>
+            <listEntry value="4">@Strings.MetricDistance</listEntry>
+            <listEntry value="5">@Strings.MetricActiveMinutes</listEntry>
+            <listEntry value="6">@Strings.MetricStress</listEntry>
+            <listEntry value="7">@Strings.MetricRecovery</listEntry>
+            <listEntry value="8">@Strings.MetricBattery</listEntry>
+            <listEntry value="9">@Strings.MetricBodyBattery</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.BottomZone" title="@Strings.BottomZoneTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ZoneMetrics</listEntry>
+            <listEntry value="1">@Strings.ZoneChart</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.BottomChart" title="@Strings.BottomChartTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ChartHeartRate</listEntry>
+            <listEntry value="1">@Strings.MetricBodyBattery</listEntry>
+            <listEntry value="2">@Strings.MetricStress</listEntry>
+            <listEntry value="3">@Strings.ChartPulseOx</listEntry>
+            <listEntry value="4">@Strings.ChartElevation</listEntry>
+            <listEntry value="5">@Strings.ChartPressure</listEntry>
+            <listEntry value="6">@Strings.ChartTemperature</listEntry>
+            <listEntry value="7">@Strings.ChartSteps</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Bottom1" title="@Strings.Bottom1Title">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.MetricSteps</listEntry>
+            <listEntry value="1">@Strings.MetricCalories</listEntry>
+            <listEntry value="2">@Strings.MetricVO2Max</listEntry>
+            <listEntry value="3">@Strings.MetricFloors</listEntry>
+            <listEntry value="4">@Strings.MetricDistance</listEntry>
+            <listEntry value="5">@Strings.MetricActiveMinutes</listEntry>
+            <listEntry value="6">@Strings.MetricStress</listEntry>
+            <listEntry value="7">@Strings.MetricRecovery</listEntry>
+            <listEntry value="8">@Strings.MetricBattery</listEntry>
+            <listEntry value="9">@Strings.MetricBodyBattery</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Bottom2" title="@Strings.Bottom2Title">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.MetricSteps</listEntry>
+            <listEntry value="1">@Strings.MetricCalories</listEntry>
+            <listEntry value="2">@Strings.MetricVO2Max</listEntry>
+            <listEntry value="3">@Strings.MetricFloors</listEntry>
+            <listEntry value="4">@Strings.MetricDistance</listEntry>
+            <listEntry value="5">@Strings.MetricActiveMinutes</listEntry>
+            <listEntry value="6">@Strings.MetricStress</listEntry>
+            <listEntry value="7">@Strings.MetricRecovery</listEntry>
+            <listEntry value="8">@Strings.MetricBattery</listEntry>
+            <listEntry value="9">@Strings.MetricBodyBattery</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Bottom3" title="@Strings.Bottom3Title">
         <settingConfig type="list">
             <listEntry value="0">@Strings.MetricSteps</listEntry>
             <listEntry value="1">@Strings.MetricCalories</listEntry>

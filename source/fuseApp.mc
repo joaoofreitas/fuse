@@ -3,7 +3,6 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 class fuseApp extends Application.AppBase {
-    private var _view as fuseView?;
 
     function initialize() {
         AppBase.initialize();
@@ -19,8 +18,7 @@ class fuseApp extends Application.AppBase {
 
     // Return the initial view of your application here
     function getInitialView() as [Views] or [Views, InputDelegates] {
-        _view = new fuseView();
-        return [ _view as fuseView ];
+        return [ new fuseView() ];
     }
 
     function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
@@ -29,9 +27,6 @@ class fuseApp extends Application.AppBase {
 
     // New app settings have been received so trigger a UI update
     function onSettingsChanged() as Void {
-        if (_view != null) {
-            (_view as fuseView).onSettingsChanged();
-        }
         WatchUi.requestUpdate();
     }
 

@@ -3,8 +3,15 @@
     <property id="ChartHours" type="number">4</property>
     <property id="AccentColor" type="number">0xB6D4C3</property>
     <property id="ShowSeconds" type="boolean">true</property>
-    <property id="Metric1" type="number">0</property>
-    <property id="Metric2" type="number">1</property>
-    <property id="Metric3" type="number">2</property>
+    <property id="TopZone" type="number">1</property>
+    <property id="TopChart" type="number">0</property>
+    <property id="Top1" type="number">9</property>
+    <property id="Top2" type="number">6</property>
+    <property id="Top3" type="number">8</property>
+    <property id="BottomZone" type="number">0</property>
+    <property id="BottomChart" type="number">7</property>
+    <property id="Bottom1" type="number">0</property>
+    <property id="Bottom2" type="number">1</property>
+    <property id="Bottom3" type="number">2</property>
 
 </properties>

@@ -28,22 +28,15 @@ class fuseView extends WatchUi.WatchFace {
     private const RING_SWEEP = 302.2;
     // Stitch chart 260x48 viewBox stretched to 300x42 px.
     private const CHART_X = 77;
-    private const CHART_Y = 104;
     private const CHART_UNIT_X = 1.1538;
     private const CHART_UNIT_Y = 0.875;
+    // Per chart source (see fuseHistory): smallest y range in source units, so flat data stays flat.
+    private const CHART_SPAN = [20, 20, 20, 10, 20, 400, 4];
 
     private var _sleeping as Boolean = false;
-    private var _lastHistoryUpdate as Number = 0;
-    private var _lastHeartRateTime as Number = 0;
-    private var _history as Array<Number> = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-    private var _heartRate as Number? = null;
-    private var _scan as ActivityMonitor.HeartRateIterator? = null;
-    private var _scanHours as Number = 4;
-    private var _scanStart as Number = 0;
-    private var _scanSums as Array<Number> = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-    private var _scanCounts as Array<Number> = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-    private var _scanLatest as Number? = null;
-    private var _scanLatestTime as Number = 0;
+    private var _chartTop as Number = 104;
+    private var _topHistory as fuseHistory = new fuseHistory();
+    private var _bottomHistory as fuseHistory = new fuseHistory();
     private var _scale as Float = 1.0;
     private var _xOffset as Number = 0;
     private var _yOffset as Number = 0;
@@ -104,102 +97,92 @@ class fuseView extends WatchUi.WatchFace {
         text(dc, center - width(dc, value, font) / 2.0, baseline, font, value, color);
     }
 
-    // History can hold thousands of samples (dense during activities), so one scan is spread over
-    // several updates, at most 1000 samples each, to stay under the watchdog limit.
-    private function refreshHistory(now as Number) as Void {
-        if (_scan == null) {
-            _scanHours = Application.Properties.getValue("ChartHours") as Number;
-            _scan = ActivityMonitor.getHeartRateHistory(new Time.Duration(_scanHours * 3600), true);
-            _scanStart = now;
-            _scanSums = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-            _scanCounts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-            _scanLatest = null;
-            _scanLatestTime = 0;
-            _lastHistoryUpdate = now;
-        }
-        var window = _scanHours * 3600;
-        var sample = (_scan as ActivityMonitor.HeartRateIterator).next();
-        var count = 0;
-        while (sample != null) {
-            var rate = sample.heartRate;
-            var when = sample.when;
-            if (rate != null && when != null && rate != ActivityMonitor.INVALID_HR_SAMPLE && rate > 0) {
-                var age = _scanStart - when.value();
-                if (age >= window) { break; }
-                if (age >= 0) {
-                    if (_scanLatest == null && age <= 600) {
-                        _scanLatest = rate;
-                        _scanLatestTime = when.value();
-                    }
-                    var bucket = 11 - (age * 12 / window);
-                    _scanSums[bucket] += rate;
-                    _scanCounts[bucket] += 1;
-                }
-            }
-            count += 1;
-            if (count >= 1000) { return; }
-            sample = (_scan as ActivityMonitor.HeartRateIterator).next();
-        }
-
-        for (var i = 0; i < 12; i += 1) {
-            if (_scanCounts[i] > 0) {
-                _scanSums[i] = _scanSums[i] / _scanCounts[i];
-            }
-        }
-        _history = _scanSums;
-        _heartRate = _scanLatest;
-        _lastHeartRateTime = _scanLatestTime;
-        _scan = null;
-    }
-
     private function chartX(value as Numeric) as Float {
         return x(CHART_X + value * CHART_UNIT_X);
     }
 
     private function chartY(value as Numeric) as Float {
-        return y(CHART_Y + value * CHART_UNIT_Y);
+        return y(_chartTop + value * CHART_UNIT_Y);
     }
 
-    private function drawChart(dc as Dc, resting as Number?) as Void {
+    // Line chart over the window (bars for daily steps) with an optional dashed reference line.
+    private function drawChart(dc as Dc, top as Number, values as Array<Float?>, reference as Numeric?,
+                               span as Numeric, bars as Boolean) as Void {
+        _chartTop = top;
         dc.setPenWidth(1);
         dc.setColor(GRID, Graphics.COLOR_TRANSPARENT);
         for (var line = 0; line < 4; line += 1) {
             dc.drawLine(chartX(0), chartY(10 + line * 12), chartX(260), chartY(10 + line * 12));
         }
 
-        var min = 250;
-        var max = 0;
-        for (var i = 0; i < 12; i += 1) {
-            if (_history[i] > 0) {
-                if (_history[i] < min) { min = _history[i]; }
-                if (_history[i] > max) { max = _history[i]; }
+        var count = values.size();
+        var min = null;
+        var max = null;
+        for (var i = 0; i < count; i += 1) {
+            var value = values[i];
+            if (value != null) {
+                if (min == null || value < min) { min = value; }
+                if (max == null || value > max) { max = value; }
             }
         }
-        if (resting != null && max > 0) {
-            if (resting < min) { min = resting; }
-            if (resting > max) { max = resting; }
-        }
-        if (max == 0) {
-            centered(dc, 227, 132, _labelFont, "--", ON_SURFACE_VARIANT);
+        if (min == null || max == null) {
+            centered(dc, 227, top + 28, _labelFont, "--", ON_SURFACE_VARIANT);
             return;
         }
-        if (max - min < 20) {
-            var middle = (max + min) / 2;
-            min = middle - 10;
-            max = middle + 10;
+        if (reference != null) {
+            if (reference < min) { min = reference; }
+            if (reference > max) { max = reference; }
+        }
+        if (bars) {
+            min = 0;
+            if (max <= 0) { max = 1; }
+        } else if (max - min < span) {
+            var middle = (max + min) / 2.0;
+            min = middle - span / 2.0;
+            max = middle + span / 2.0;
         }
 
-        var points = new [12];
-        for (var j = 0; j < 12; j += 1) {
-            if (_history[j] > 0) {
-                points[j] = [chartX(10 + j * 240.0 / 11), chartY(32 - (_history[j] - min) * 22.0 / (max - min))];
+        if (bars) {
+            dc.setColor(TERTIARY, Graphics.COLOR_TRANSPARENT);
+            var slot = 240.0 / count;
+            for (var j = 0; j < count; j += 1) {
+                var value = values[j];
+                if (value != null && value > 0) {
+                    var left = round(chartX(10 + slot * j + slot * 0.2));
+                    var barTop = round(chartY(46 - value * 36 / max));
+                    dc.fillRectangle(left, barTop, round(chartX(10 + slot * j + slot * 0.8)) - left,
+                                     round(chartY(46)) - barTop);
+                }
+            }
+        } else {
+            drawLine(dc, values, min, max);
+        }
+
+        // Stitch reference line: 3 on / 4 off, tertiary at 70% opacity.
+        if (reference != null) {
+            var referenceY = chartY(bars ? 46 - reference * 36 / max : 32 - (reference - min) * 22 / (max - min));
+            dc.setPenWidth(1);
+            dc.setColor(RESTING, Graphics.COLOR_TRANSPARENT);
+            for (var d = 10; d < 250; d += 7) {
+                dc.drawLine(chartX(d), referenceY, chartX(d + 3 < 250 ? d + 3 : 250), referenceY);
+            }
+        }
+    }
+
+    private function drawLine(dc as Dc, values as Array<Float?>, min as Numeric, max as Numeric) as Void {
+        var count = values.size();
+        var points = new [count];
+        for (var j = 0; j < count; j += 1) {
+            var value = values[j];
+            if (value != null) {
+                points[j] = [chartX(10 + j * 240.0 / (count - 1)), chartY(32 - (value - min) * 22 / (max - min))];
             }
         }
 
         dc.setColor(CHART_FILL, Graphics.COLOR_TRANSPARENT);
         var start = -1;
-        for (var k = 0; k <= 12; k += 1) {
-            if (k < 12 && points[k] != null) {
+        for (var k = 0; k <= count; k += 1) {
+            if (k < count && points[k] != null) {
                 if (start < 0) { start = k; }
             } else if (start >= 0) {
                 if (k - start > 1) {
@@ -215,26 +198,16 @@ class fuseView extends WatchUi.WatchFace {
             }
         }
 
-        // Stitch resting-HR baseline: 1.5 wide, 3 on / 4 off, tertiary at 70% opacity.
-        if (resting != null) {
-            var restY = chartY(32 - (resting - min) * 22.0 / (max - min));
-            dc.setPenWidth(1);
-            dc.setColor(RESTING, Graphics.COLOR_TRANSPARENT);
-            for (var d = 10; d < 250; d += 7) {
-                dc.drawLine(chartX(d), restY, chartX(d + 3 < 250 ? d + 3 : 250), restY);
-            }
-        }
-
         dc.setPenWidth(3);
         dc.setColor(TERTIARY, Graphics.COLOR_TRANSPARENT);
-        for (var m = 1; m < 12; m += 1) {
+        for (var m = 1; m < count; m += 1) {
             if (points[m] != null && points[m - 1] != null) {
                 var a = points[m - 1] as Array<Float>;
                 var b = points[m] as Array<Float>;
                 dc.drawLine(a[0], a[1], b[0], b[1]);
             }
         }
-        for (var n = 0; n < 12; n += 1) {
+        for (var n = 0; n < count; n += 1) {
             if (points[n] != null) {
                 var point = points[n] as Array<Float>;
                 dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
@@ -243,6 +216,35 @@ class fuseView extends WatchUi.WatchFace {
                 dc.drawCircle(point[0], point[1], 4.5 * _scale);
             }
         }
+    }
+
+    // Chart header for a source: [icon, value, unit].
+    private function chartHeader(source as Number, history as fuseHistory, info as ActivityMonitor.Info,
+                                 now as Number) as Array<String> {
+        var value = history.latest;
+        var statute = false;
+        if (source == 0) {
+            if (now - history.latestTime > 600) { value = null; }
+            return [Icons.HEART, rounded(value), "BPM"];
+        }
+        if (source == 1) { return [Icons.BODY_BATTERY, rounded(value), "BODY BATT"]; }
+        if (source == 2) { return [Icons.STRESS, rounded(value), "STRESS"]; }
+        if (source == 3) { return [Icons.SPO2, value == null ? "--" : rounded(value) + "%", "SPO2"]; }
+        if (source == 4) {
+            statute = System.getDeviceSettings().elevationUnits == System.UNIT_STATUTE;
+            return [Icons.ELEVATION, rounded(value != null && statute ? value * 3.28084 : value), statute ? "FT" : "M"];
+        }
+        if (source == 5) { return [Icons.PRESSURE, rounded(value != null ? value / 100 : null), "HPA"]; }
+        if (source == 6) {
+            statute = System.getDeviceSettings().temperatureUnits == System.UNIT_STATUTE;
+            return [Icons.TEMPERATURE, rounded(value != null && statute ? value * 1.8 + 32 : value),
+                    statute ? "\u00b0F" : "\u00b0C"];
+        }
+        return [Icons.STEPS, number(info.steps), "STEPS"];
+    }
+
+    private function rounded(value as Numeric?) as String {
+        return number(value == null ? null : Math.round(value).toNumber());
     }
 
     private function number(value as Number?) as String {
@@ -313,13 +315,13 @@ class fuseView extends WatchUi.WatchFace {
         return ["STEPS", number(info.steps), Icons.STEPS];
     }
 
-    // Label row: 20 px icon, 5 px gap, label, centred on the column; value 32 px below.
-    private function drawMetric(dc as Dc, center as Numeric, baseline as Numeric, label as String, color as Number,
-                                value as String, glyph as String) as Void {
+    // Label row: 20 px icon, 5 px gap, label, centred on the column; value centred below or above.
+    private function drawMetric(dc as Dc, center as Numeric, baseline as Numeric, valueBaseline as Numeric,
+                                label as String, color as Number, value as String, glyph as String) as Void {
         var left = center - (20 + 5 + width(dc, label, _widgetLabelFont)) / 2.0;
         icon(dc, left, baseline - 16, _smallIconFont, 20, glyph, color);
         text(dc, left + 25, baseline, _widgetLabelFont, label, color);
-        centered(dc, center, baseline + 32, _widgetValueFont, value, ON_SURFACE);
+        centered(dc, center, valueBaseline, _widgetValueFont, value, ON_SURFACE);
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -348,24 +350,13 @@ class fuseView extends WatchUi.WatchFace {
             return;
         }
 
-        if (_scan != null || _lastHistoryUpdate == 0 || now - _lastHistoryUpdate >= 300 || now < _lastHistoryUpdate) {
-            refreshHistory(now);
-        }
         var info = ActivityMonitor.getInfo();
         var profile = UserProfile.getProfile();
         var accent = Application.Properties.getValue("AccentColor") as Number;
 
         drawRing(dc, accent, info.steps, info.stepGoal);
 
-        // Heart-rate header: 28 px icon, 6 px gap, value, 6 px gap, BPM on one baseline.
-        var currentHeartRate = now - _lastHeartRateTime <= 600 ? _heartRate : null;
-        var heartText = number(currentHeartRate);
-        var heartWidth = width(dc, heartText, _metricFont);
-        var heartLeft = 227 - (28 + 6 + heartWidth + 6 + width(dc, "BPM", _labelFont)) / 2.0;
-        icon(dc, heartLeft, 64, _iconFont, 28, Icons.HEART, TERTIARY);
-        text(dc, heartLeft + 34, 92, _metricFont, heartText, ON_SURFACE);
-        text(dc, heartLeft + 40 + heartWidth, 92, _labelFont, "BPM", TERTIARY);
-        drawChart(dc, profile.restingHeartRate);
+        drawZone(dc, true, now, info, profile, accent);
 
         // Time row: digits are centred; seconds hang off the right, top-aligned with a 6 px gap.
         centered(dc, 227, 258, _timeFont, time, ON_SURFACE);
@@ -381,19 +372,48 @@ class fuseView extends WatchUi.WatchFace {
             icon(dc, dotLeft + width(dc, "\u00b7", _bodyFont) + 12, 272, _iconFont, 28, Icons.ALARM, SECONDARY);
         }
 
-        // Outer columns sit 32 px higher so the row follows the ring.
-        var columns = [119, 227, 335];
-        var baselines = [324, 356, 324];
-        var colors = [accent, SECONDARY, TERTIARY];
-        for (var slot = 0; slot < 3; slot += 1) {
-            var shown = metric(Application.Properties.getValue("Metric" + (slot + 1)) as Number, info, profile);
-            drawMetric(dc, columns[slot], baselines[slot], shown[0], colors[slot], shown[1], shown[2]);
-        }
+        drawZone(dc, false, now, info, profile, accent);
     }
 
-    function onSettingsChanged() as Void {
-        _lastHistoryUpdate = 0;
-        _scan = null;
+    // A zone is the area above the time (top) or below the date (bottom). It shows either three
+    // metric widgets or one chart; both mirror around the time so they follow the ring.
+    private function drawZone(dc as Dc, top as Boolean, now as Number, info as ActivityMonitor.Info,
+                              profile as UserProfile.Profile, accent as Number) as Void {
+        var key = top ? "Top" : "Bottom";
+        if (Application.Properties.getValue(key + "Zone") as Number == 1) {
+            var source = Application.Properties.getValue(key + "Chart") as Number;
+            var history = top ? _topHistory : _bottomHistory;
+            history.update(source, Application.Properties.getValue("ChartHours") as Number, now);
+            // Header: 28 px icon, 6 px gap, value, 6 px gap, unit on one baseline; above or below the chart.
+            var header = chartHeader(source, history, info, now);
+            var baseline = top ? 92 : 384;
+            var valueWidth = width(dc, header[1], _metricFont);
+            var left = 227 - (28 + 6 + valueWidth + 6 + width(dc, header[2], _labelFont)) / 2.0;
+            icon(dc, left, baseline - 28, _iconFont, 28, header[0], TERTIARY);
+            text(dc, left + 34, baseline, _metricFont, header[1], ON_SURFACE);
+            text(dc, left + 40 + valueWidth, baseline, _labelFont, header[2], TERTIARY);
+            if (source == 7) {
+                drawChart(dc, top ? 104 : 308, history.values, info.stepGoal, 0, true);
+            } else {
+                drawChart(dc, top ? 104 : 308, history.values, source == 0 ? profile.restingHeartRate : null,
+                          CHART_SPAN[source], false);
+            }
+            return;
+        }
+
+        // Outer columns sit 32 px nearer the time so the row follows the ring. The top row puts
+        // values above labels, mirroring the bottom row.
+        var columns = [119, 227, 335];
+        var colors = [accent, SECONDARY, TERTIARY];
+        for (var slot = 0; slot < 3; slot += 1) {
+            var shown = metric(Application.Properties.getValue(key + (slot + 1)) as Number, info, profile);
+            var outer = slot == 1 ? 0 : 32;
+            if (top) {
+                drawMetric(dc, columns[slot], 118 + outer, 92 + outer, shown[0], colors[slot], shown[1], shown[2]);
+            } else {
+                drawMetric(dc, columns[slot], 356 - outer, 388 - outer, shown[0], colors[slot], shown[1], shown[2]);
+            }
+        }
     }
 
     function onExitSleep() as Void {

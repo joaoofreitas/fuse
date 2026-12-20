@@ -42,4 +42,5 @@ module Icons {
     const FOG = "n"; // foggy
     const HUMIDITY = "o"; // water_drop
     const NIGHT = "p"; // mode_night
+    const PRESSURE = "q"; // speed
 }
