@@ -45,7 +45,7 @@ DIGITS = "0123456789"
 # (resource, source font, Stitch CSS px, characters, tabular digits, Stitch letter-spacing CSS px)
 SPECS = [
     ("time", "BarlowCondensed-Bold.ttf", 88, DIGITS + ":", True, 0.0),
-    ("metric", "BarlowCondensed-SemiBold.ttf", 22, DIGITS + ",-KM", True, 0.0),
+    ("metric", "BarlowCondensed-SemiBold.ttf", 22, DIGITS + ",.%-KM", True, 0.0),
     ("body", "BarlowCondensed-Medium.ttf", 14, UPPER + DIGITS + " :-", True, 0.1),
     ("label", "BarlowCondensed-SemiBold.ttf", 12, UPPER + DIGITS + " -", False, 0.8),
 ]

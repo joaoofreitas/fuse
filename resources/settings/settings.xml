@@ -17,5 +17,44 @@
     <setting propertyKey="@Properties.ShowSeconds" title="@Strings.ShowSecondsTitle">
         <settingConfig type="boolean" />
     </setting>
+    <setting propertyKey="@Properties.Metric1" title="@Strings.Metric1Title">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.MetricSteps</listEntry>
+            <listEntry value="1">@Strings.MetricCalories</listEntry>
+            <listEntry value="2">@Strings.MetricVO2Max</listEntry>
+            <listEntry value="3">@Strings.MetricFloors</listEntry>
+            <listEntry value="4">@Strings.MetricDistance</listEntry>
+            <listEntry value="5">@Strings.MetricActiveMinutes</listEntry>
+            <listEntry value="6">@Strings.MetricStress</listEntry>
+            <listEntry value="7">@Strings.MetricRecovery</listEntry>
+            <listEntry value="8">@Strings.MetricBattery</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Metric2" title="@Strings.Metric2Title">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.MetricSteps</listEntry>
+            <listEntry value="1">@Strings.MetricCalories</listEntry>
+            <listEntry value="2">@Strings.MetricVO2Max</listEntry>
+            <listEntry value="3">@Strings.MetricFloors</listEntry>
+            <listEntry value="4">@Strings.MetricDistance</listEntry>
+            <listEntry value="5">@Strings.MetricActiveMinutes</listEntry>
+            <listEntry value="6">@Strings.MetricStress</listEntry>
+            <listEntry value="7">@Strings.MetricRecovery</listEntry>
+            <listEntry value="8">@Strings.MetricBattery</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Metric3" title="@Strings.Metric3Title">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.MetricSteps</listEntry>
+            <listEntry value="1">@Strings.MetricCalories</listEntry>
+            <listEntry value="2">@Strings.MetricVO2Max</listEntry>
+            <listEntry value="3">@Strings.MetricFloors</listEntry>
+            <listEntry value="4">@Strings.MetricDistance</listEntry>
+            <listEntry value="5">@Strings.MetricActiveMinutes</listEntry>
+            <listEntry value="6">@Strings.MetricStress</listEntry>
+            <listEntry value="7">@Strings.MetricRecovery</listEntry>
+            <listEntry value="8">@Strings.MetricBattery</listEntry>
+        </settingConfig>
+    </setting>
 
 </settings>

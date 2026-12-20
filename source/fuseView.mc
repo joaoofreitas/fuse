@@ -20,6 +20,7 @@ class fuseView extends WatchUi.WatchFace {
     private const GRID = 0x171917;
     private const TICK = 0x1E201E;
     private const CHART_FILL = 0x2A2221;
+    private const RESTING = 0xB3847E;
     private const AOD = 0x777777;
     private const RING_START = 240.97;
     private const RING_SWEEP = 302.2;
@@ -138,7 +139,7 @@ class fuseView extends WatchUi.WatchFace {
         return y(CHART_Y + value * CHART_UNIT);
     }
 
-    private function drawChart(dc as Dc) as Void {
+    private function drawChart(dc as Dc, resting as Number?) as Void {
         dc.setPenWidth(1);
         dc.setColor(GRID, Graphics.COLOR_TRANSPARENT);
         for (var line = 0; line < 4; line += 1) {
@@ -152,6 +153,10 @@ class fuseView extends WatchUi.WatchFace {
                 if (_history[i] < min) { min = _history[i]; }
                 if (_history[i] > max) { max = _history[i]; }
             }
+        }
+        if (resting != null && max > 0) {
+            if (resting < min) { min = resting; }
+            if (resting > max) { max = resting; }
         }
         if (max == 0) {
             centered(dc, 227, 117, _labelFont, "--", ON_SURFACE_VARIANT);
@@ -186,6 +191,16 @@ class fuseView extends WatchUi.WatchFace {
                     dc.fillPolygon(area);
                 }
                 start = -1;
+            }
+        }
+
+        // Stitch resting-HR baseline: 1.5 wide, 3 on / 4 off, tertiary at 70% opacity.
+        if (resting != null) {
+            var restY = chartY(32 - (resting - min) * 22.0 / (max - min));
+            dc.setPenWidth(1);
+            dc.setColor(RESTING, Graphics.COLOR_TRANSPARENT);
+            for (var d = 10; d < 250; d += 7) {
+                dc.drawLine(chartX(d), restY, chartX(d + 3 < 250 ? d + 3 : 250), restY);
             }
         }
 
@@ -244,6 +259,31 @@ class fuseView extends WatchUi.WatchFace {
         text(dc, left, top + size, font, glyph, color);
     }
 
+    // Metric slot setting values: 0 steps, 1 kcal, 2 VO2, 3 floors, 4 distance, 5 active minutes,
+    // 6 stress, 7 recovery hours, 8 watch battery. Returns [label, value, icon].
+    private function metric(id as Number, info as ActivityMonitor.Info, profile as UserProfile.Profile) as Array<String> {
+        if (id == 1) { return ["KCAL", number(info.calories), Icons.CALORIES]; }
+        if (id == 2) { return ["VO2", number(profile.vo2maxRunning), Icons.VO2]; }
+        if (id == 3) { return ["FLOORS", number(info.floorsClimbed), Icons.FLOORS]; }
+        if (id == 4) {
+            var statute = System.getDeviceSettings().distanceUnits == System.UNIT_STATUTE;
+            var value = "--";
+            if (info.distance != null) {
+                var distance = (info.distance as Number) / (statute ? 160934.4 : 100000.0);
+                value = distance.format(distance < 100 ? "%.1f" : "%d");
+            }
+            return [statute ? "MI" : "KM", value, Icons.DISTANCE];
+        }
+        if (id == 5) {
+            var active = info.activeMinutesDay;
+            return ["ACTIVE", number(active != null ? active.total : null), Icons.ACTIVE_MINUTES];
+        }
+        if (id == 6) { return ["STRESS", number(info.stressScore), Icons.STRESS]; }
+        if (id == 7) { return ["RECOVERY", number(info.timeToRecovery), Icons.RECOVERY]; }
+        if (id == 8) { return ["BATTERY", System.getSystemStats().battery.format("%d") + "%", Icons.BATTERY_FULL]; }
+        return ["STEPS", number(info.steps), Icons.STEPS];
+    }
+
     // Stitch label row: 14 px icon, 5 px gap, label; the group is centred on the column.
     private function drawMetric(dc as Dc, center as Numeric, label as String, color as Number,
                                 value as String, glyph as String) as Void {
@@ -271,8 +311,11 @@ class fuseView extends WatchUi.WatchFace {
         }
 
         if (_sleeping) {
-            centered(dc, 227, 249, _timeFont, time, AOD);
-            centered(dc, 227, 287, _bodyFont, dateText, AOD);
+            // AMOLED burn-in: Garmin recommends moving static content up to 4 px each minute.
+            var dx = (clock.min % 3 - 1) * 4;
+            var dy = (clock.min / 3 % 3 - 1) * 4;
+            centered(dc, 227 + dx, 249 + dy, _timeFont, time, AOD);
+            centered(dc, 227 + dx, 287 + dy, _bodyFont, dateText, AOD);
             return;
         }
 
@@ -293,7 +336,7 @@ class fuseView extends WatchUi.WatchFace {
         icon(dc, heartLeft, 58, _iconFont, 16, Icons.HEART, TERTIARY);
         text(dc, heartLeft + 21, 77, _metricFont, heartText, ON_SURFACE);
         text(dc, heartLeft + 26 + heartWidth, 71, _labelFont, "BPM", TERTIARY);
-        drawChart(dc);
+        drawChart(dc, profile.restingHeartRate);
 
         // Time row: digits and seconds are top-aligned with a 5 px gap, centred as a group.
         var showSeconds = Application.Properties.getValue("ShowSeconds") as Boolean;
@@ -308,9 +351,12 @@ class fuseView extends WatchUi.WatchFace {
         }
         centered(dc, 227, 287, _bodyFont, dateText, ON_SURFACE_VARIANT);
 
-        drawMetric(dc, 139.5, "STEPS", accent, number(info.steps), Icons.STEPS);
-        drawMetric(dc, 227, "KCAL", SECONDARY, number(info.calories), Icons.CALORIES);
-        drawMetric(dc, 314.5, "VO2", TERTIARY, number(profile.vo2maxRunning), Icons.VO2);
+        var columns = [139.5, 227, 314.5];
+        var colors = [accent, SECONDARY, TERTIARY];
+        for (var slot = 0; slot < 3; slot += 1) {
+            var shown = metric(Application.Properties.getValue("Metric" + (slot + 1)) as Number, info, profile);
+            drawMetric(dc, columns[slot], shown[0], colors[slot], shown[1], shown[2]);
+        }
     }
 
     function onSettingsChanged() as Void {

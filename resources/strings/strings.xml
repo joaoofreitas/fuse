@@ -2,16 +2,8 @@
 
     <string id="AppName">fuse</string>
 
-    <string id="BackgroundColorTitle">Background Color</string>
-    <string id="ForegroundColorTitle">Foreground Color</string>
-    <string id="MilitaryFormatTitle">Military Format for 24 Hour Time</string>
 
-    <string id="ColorBlack">Black</string>
-    <string id="ColorDarkGray">Dark Gray</string>
-    <string id="ColorLightGray">Light Gray</string>
     <string id="ColorWhite">White</string>
-    <string id="ColorBlue">Blue</string>
-    <string id="ColorRed">Red</string>
     <string id="AccentColorTitle">Accent Color</string>
     <string id="ChartHoursTitle">Heart Rate Chart</string>
     <string id="ShowSecondsTitle">Show Seconds</string>
@@ -20,5 +12,17 @@
     <string id="ColorCoral">Coral</string>
     <string id="FourHours">4 Hours</string>
     <string id="TwelveHours">12 Hours</string>
+    <string id="Metric1Title">Left Metric</string>
+    <string id="Metric2Title">Middle Metric</string>
+    <string id="Metric3Title">Right Metric</string>
+    <string id="MetricSteps">Steps</string>
+    <string id="MetricCalories">Calories</string>
+    <string id="MetricVO2Max">VO2 Max</string>
+    <string id="MetricFloors">Floors Climbed</string>
+    <string id="MetricDistance">Distance</string>
+    <string id="MetricActiveMinutes">Active Minutes</string>
+    <string id="MetricStress">Stress</string>
+    <string id="MetricRecovery">Recovery Time</string>
+    <string id="MetricBattery">Watch Battery</string>
 
 </strings>
