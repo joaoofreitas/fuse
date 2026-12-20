@@ -1,0 +1,6 @@
+<fonts>
+    <font id="Time" filename="time.fnt" antialias="true" />
+    <font id="Metric" filename="metric.fnt" antialias="true" />
+    <font id="Body" filename="body.fnt" antialias="true" />
+    <font id="Label" filename="label.fnt" antialias="true" />
+</fonts>
