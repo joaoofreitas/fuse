@@ -4,7 +4,8 @@ import Toybox.SensorHistory;
 import Toybox.Time;
 
 // Chart sources (TopChart/BottomChart setting): 0 heart rate, 1 body battery, 2 stress, 3 SpO2,
-// 4 elevation (m), 5 training load per day, 6 temperature (C), 7 steps per day; 5 and 7 cover 7 days.
+// 4 elevation (m), 5 training load per day, 6 temperature (C), 7 steps per day; 5 and 7 cover 7 days
+// (steps as bars, load as a line).
 // Training load is Garmin's intensity-minute score (moderate + 2 x vigorous): the SDK exposes no
 // acute load.
 // Values are bucket averages oldest first; null marks a bucket with no samples.

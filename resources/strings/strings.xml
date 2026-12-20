@@ -5,6 +5,9 @@
 
     <string id="ColorWhite">White</string>
     <string id="AccentColorTitle">Accent Color</string>
+    <string id="ChartColorTitle">Chart Color</string>
+    <string id="ColorSky">Sky</string>
+    <string id="ColorAmber">Amber</string>
     <string id="ChartHoursTitle">Chart Window</string>
     <string id="ShowSecondsTitle">Show Seconds</string>
     <string id="ColorSage">Sage</string>

@@ -15,8 +15,12 @@ function settingsOptions() as Dictionary<String, Array<Array>> {
                    Rez.Strings.ChartPulseOx, Rez.Strings.ChartElevation, Rez.Strings.ChartLoad,
                    Rez.Strings.ChartTemperature, Rez.Strings.ChartSteps]];
     return {
-        "AccentColor" => [[0xB6D4C3, 0xD7C3B0, 0xE2A199, 0xDBE3EE],
-                          [Rez.Strings.ColorSage, Rez.Strings.ColorSand, Rez.Strings.ColorCoral, Rez.Strings.ColorWhite]],
+        "AccentColor" => [[0xB6D4C3, 0xD7C3B0, 0xE2A199, 0xDBE3EE, 0xA9C8E8, 0xE9C46A],
+                          [Rez.Strings.ColorSage, Rez.Strings.ColorSand, Rez.Strings.ColorCoral, Rez.Strings.ColorWhite,
+                           Rez.Strings.ColorSky, Rez.Strings.ColorAmber]],
+        "ChartColor" => [[0xFFBCB4, 0xB6D4C3, 0xD7C3B0, 0xDBE3EE, 0xA9C8E8, 0xE9C46A],
+                         [Rez.Strings.ColorCoral, Rez.Strings.ColorSage, Rez.Strings.ColorSand, Rez.Strings.ColorWhite,
+                          Rez.Strings.ColorSky, Rez.Strings.ColorAmber]],
         "ChartHours" => [[4, 12], [Rez.Strings.FourHours, Rez.Strings.TwelveHours]],
         "Ring" => [[0, 1, 2, 3, 4, 5],
                    [Rez.Strings.RingOff, Rez.Strings.MetricSteps, Rez.Strings.MetricFloors, Rez.Strings.RingIntensity,
@@ -46,7 +50,8 @@ function settingsLabel(key as String, index as Number) as String {
 class fuseSettingsMenu extends WatchUi.Menu2 {
     function initialize() {
         Menu2.initialize({:title => Rez.Strings.AppName});
-        var lists = [["AccentColor", Rez.Strings.AccentColorTitle], ["ChartHours", Rez.Strings.ChartHoursTitle],
+        var lists = [["AccentColor", Rez.Strings.AccentColorTitle],
+                     ["ChartColor", Rez.Strings.ChartColorTitle], ["ChartHours", Rez.Strings.ChartHoursTitle],
                      ["Ring", Rez.Strings.RingTitle],
                      ["TopZone", Rez.Strings.TopZoneTitle], ["TopChart", Rez.Strings.TopChartTitle],
                      ["Top1", Rez.Strings.Top1Title], ["Top2", Rez.Strings.Top2Title], ["Top3", Rez.Strings.Top3Title],

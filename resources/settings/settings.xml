@@ -6,6 +6,18 @@
             <listEntry value="0xD7C3B0">@Strings.ColorSand</listEntry>
             <listEntry value="0xE2A199">@Strings.ColorCoral</listEntry>
             <listEntry value="0xDBE3EE">@Strings.ColorWhite</listEntry>
+            <listEntry value="0xA9C8E8">@Strings.ColorSky</listEntry>
+            <listEntry value="0xE9C46A">@Strings.ColorAmber</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.ChartColor" title="@Strings.ChartColorTitle">
+        <settingConfig type="list">
+            <listEntry value="0xFFBCB4">@Strings.ColorCoral</listEntry>
+            <listEntry value="0xB6D4C3">@Strings.ColorSage</listEntry>
+            <listEntry value="0xD7C3B0">@Strings.ColorSand</listEntry>
+            <listEntry value="0xDBE3EE">@Strings.ColorWhite</listEntry>
+            <listEntry value="0xA9C8E8">@Strings.ColorSky</listEntry>
+            <listEntry value="0xE9C46A">@Strings.ColorAmber</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.ChartHours" title="@Strings.ChartHoursTitle">

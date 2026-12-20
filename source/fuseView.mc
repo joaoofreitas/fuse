@@ -20,8 +20,6 @@ class fuseView extends WatchUi.WatchFace {
     private const TRACK = 0x1B222A;
     private const GRID = 0x171917;
     private const TICK = 0x1E201E;
-    private const CHART_FILL = 0x2A2221;
-    private const RESTING = 0xB3847E;
     private const OUTLINE = 0x8C928D;
     private const AOD = 0x777777;
     private const RING_START = 240.97;
@@ -31,7 +29,7 @@ class fuseView extends WatchUi.WatchFace {
     private const CHART_UNIT_X = 1.1538;
     private const CHART_UNIT_Y = 0.875;
     // Per chart source (see fuseHistory): smallest y range in source units, so flat data stays flat.
-    private const CHART_SPAN = [20, 20, 20, 10, 20, 0, 4];
+    private const CHART_SPAN = [20, 20, 20, 10, 20, 20, 4];
 
     private var _sleeping as Boolean = false;
     private var _chartTop as Number = 104;
@@ -105,9 +103,15 @@ class fuseView extends WatchUi.WatchFace {
         return y(_chartTop + value * CHART_UNIT_Y);
     }
 
-    // Line chart over the window (bars for daily steps and load) with an optional dashed reference line.
+    // Scales each RGB channel; the chart fill and reference line are dim shades of the chart colour.
+    private function shade(color as Number, percent as Number) as Number {
+        return (((color >> 16) * percent / 100) << 16) | ((((color >> 8) & 0xFF) * percent / 100) << 8)
+               | ((color & 0xFF) * percent / 100);
+    }
+
+    // Line chart over the window (bars for daily steps) with an optional dashed reference line.
     private function drawChart(dc as Dc, top as Number, values as Array<Float?>, reference as Numeric?,
-                               span as Numeric, bars as Boolean) as Void {
+                               span as Numeric, bars as Boolean, color as Number) as Void {
         _chartTop = top;
         dc.setPenWidth(1);
         dc.setColor(GRID, Graphics.COLOR_TRANSPARENT);
@@ -143,11 +147,12 @@ class fuseView extends WatchUi.WatchFace {
         }
 
         if (bars) {
-            dc.setColor(TERTIARY, Graphics.COLOR_TRANSPARENT);
             var slot = 240.0 / count;
             for (var j = 0; j < count; j += 1) {
                 var value = values[j];
                 if (value != null && value > 0) {
+                    // Today is the last bar; earlier days are dimmed.
+                    dc.setColor(j == count - 1 ? color : shade(color, 50), Graphics.COLOR_TRANSPARENT);
                     var left = round(chartX(10 + slot * j + slot * 0.2));
                     var barTop = round(chartY(46 - value * 36 / max));
                     dc.fillRectangle(left, barTop, round(chartX(10 + slot * j + slot * 0.8)) - left,
@@ -155,21 +160,22 @@ class fuseView extends WatchUi.WatchFace {
                 }
             }
         } else {
-            drawLine(dc, values, min, max);
+            drawLine(dc, values, min, max, color);
         }
 
-        // Stitch reference line: 3 on / 4 off, tertiary at 70% opacity.
+        // Stitch reference line: 3 on / 4 off, chart colour at 70%.
         if (reference != null) {
             var referenceY = chartY(bars ? 46 - reference * 36 / max : 32 - (reference - min) * 22 / (max - min));
             dc.setPenWidth(1);
-            dc.setColor(RESTING, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(shade(color, 70), Graphics.COLOR_TRANSPARENT);
             for (var d = 10; d < 250; d += 7) {
                 dc.drawLine(chartX(d), referenceY, chartX(d + 3 < 250 ? d + 3 : 250), referenceY);
             }
         }
     }
 
-    private function drawLine(dc as Dc, values as Array<Float?>, min as Numeric, max as Numeric) as Void {
+    private function drawLine(dc as Dc, values as Array<Float?>, min as Numeric, max as Numeric,
+                              color as Number) as Void {
         var count = values.size();
         var points = new [count];
         for (var j = 0; j < count; j += 1) {
@@ -179,7 +185,7 @@ class fuseView extends WatchUi.WatchFace {
             }
         }
 
-        dc.setColor(CHART_FILL, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(shade(color, 17), Graphics.COLOR_TRANSPARENT);
         var start = -1;
         for (var k = 0; k <= count; k += 1) {
             if (k < count && points[k] != null) {
@@ -199,7 +205,7 @@ class fuseView extends WatchUi.WatchFace {
         }
 
         dc.setPenWidth(3);
-        dc.setColor(TERTIARY, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         for (var m = 1; m < count; m += 1) {
             if (points[m] != null && points[m - 1] != null) {
                 var a = points[m - 1] as Array<Float>;
@@ -210,9 +216,10 @@ class fuseView extends WatchUi.WatchFace {
         for (var n = 0; n < count; n += 1) {
             if (points[n] != null) {
                 var point = points[n] as Array<Float>;
-                dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+                // Hollow dots; the newest bucket is filled to mark "now".
+                dc.setColor(n == count - 1 ? color : Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
                 dc.fillCircle(point[0], point[1], 4.5 * _scale);
-                dc.setColor(TERTIARY, Graphics.COLOR_TRANSPARENT);
+                dc.setColor(color, Graphics.COLOR_TRANSPARENT);
                 dc.drawCircle(point[0], point[1], 4.5 * _scale);
             }
         }
@@ -428,20 +435,21 @@ class fuseView extends WatchUi.WatchFace {
             history.update(source, Application.Properties.getValue("ChartHours") as Number, now);
             // Header: 28 px icon, 6 px gap, value, 6 px gap, unit on one baseline; above or below the chart.
             var header = chartHeader(source, history, info, now);
+            var color = Application.Properties.getValue("ChartColor") as Number;
             var baseline = top ? 92 : 384;
             var valueWidth = width(dc, header[1], _metricFont);
             var left = 227 - (28 + 6 + valueWidth + 6 + width(dc, header[2], _labelFont)) / 2.0;
-            icon(dc, left, baseline - 28, _iconFont, 28, header[0], TERTIARY);
+            icon(dc, left, baseline - 28, _iconFont, 28, header[0], color);
             text(dc, left + 34, baseline, _metricFont, header[1], ON_SURFACE);
-            text(dc, left + 40 + valueWidth, baseline, _labelFont, header[2], TERTIARY);
-            if (source == 5) {
-                var goal = info.activeMinutesWeekGoal;
-                drawChart(dc, top ? 104 : 308, history.values, goal != null ? goal / 7 : null, 0, true);
-            } else if (source == 7) {
-                drawChart(dc, top ? 104 : 308, history.values, info.stepGoal, 0, true);
+            text(dc, left + 40 + valueWidth, baseline, _labelFont, header[2], color);
+            if (source == 7) {
+                drawChart(dc, top ? 104 : 308, history.values, info.stepGoal, 0, true, color);
             } else {
-                drawChart(dc, top ? 104 : 308, history.values, source == 0 ? profile.restingHeartRate : null,
-                          CHART_SPAN[source], false);
+                // Reference line: resting heart rate, or the weekly intensity goal per day for load.
+                var reference = source == 0 ? profile.restingHeartRate : null;
+                var weekGoal = info.activeMinutesWeekGoal;
+                if (source == 5 && weekGoal != null) { reference = weekGoal / 7; }
+                drawChart(dc, top ? 104 : 308, history.values, reference, CHART_SPAN[source], false, color);
             }
             return;
         }
