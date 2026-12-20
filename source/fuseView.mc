@@ -165,7 +165,7 @@ class fuseView extends WatchUi.WatchFace {
 
         // Stitch reference line: 3 on / 4 off, chart colour at 70%.
         if (reference != null) {
-            var referenceY = chartY(bars ? 46 - reference * 36 / max : 32 - (reference - min) * 22 / (max - min));
+            var referenceY = chartY(bars ? 46 - reference * 36 / max : 40 - (reference - min) * 34 / (max - min));
             dc.setPenWidth(1);
             dc.setColor(shade(color, 70), Graphics.COLOR_TRANSPARENT);
             for (var d = 10; d < 250; d += 7) {
@@ -181,7 +181,7 @@ class fuseView extends WatchUi.WatchFace {
         for (var j = 0; j < count; j += 1) {
             var value = values[j];
             if (value != null) {
-                points[j] = [chartX(10 + j * 240.0 / (count - 1)), chartY(32 - (value - min) * 22 / (max - min))];
+                points[j] = [chartX(10 + j * 240.0 / (count - 1)), chartY(40 - (value - min) * 34 / (max - min))];
             }
         }
 
@@ -213,14 +213,16 @@ class fuseView extends WatchUi.WatchFace {
                 dc.drawLine(a[0], a[1], b[0], b[1]);
             }
         }
+        // The newest bucket gets a dot to mark "now"; a sample with no neighbours gets a small one,
+        // since no line segment shows it.
         for (var n = 0; n < count; n += 1) {
             if (points[n] != null) {
                 var point = points[n] as Array<Float>;
-                // Hollow dots; the newest bucket is filled to mark "now".
-                dc.setColor(n == count - 1 ? color : Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-                dc.fillCircle(point[0], point[1], 4.5 * _scale);
-                dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-                dc.drawCircle(point[0], point[1], 4.5 * _scale);
+                if (n == count - 1) {
+                    dc.fillCircle(point[0], point[1], 4.5 * _scale);
+                } else if ((n == 0 || points[n - 1] == null) && points[n + 1] == null) {
+                    dc.fillCircle(point[0], point[1], 2 * _scale);
+                }
             }
         }
     }
