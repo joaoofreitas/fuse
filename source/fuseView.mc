@@ -9,8 +9,8 @@ import Toybox.Time.Gregorian;
 import Toybox.UserProfile;
 import Toybox.WatchUi;
 
-// Layout coordinates are FR970 pixels measured from the Stitch design
-// (392 CSS px display scaled to 454 px and re-centred on the round screen).
+// Layout coordinates are FR970 pixels. Structure follows the Stitch design, enlarged for the
+// 326 ppi watch so all content stays inside r 205 (the ring ticks start at r 213).
 // Text y values are baselines.
 class fuseView extends WatchUi.WatchFace {
     private const ON_SURFACE = 0xDBE3EE;
@@ -26,9 +26,11 @@ class fuseView extends WatchUi.WatchFace {
     private const AOD = 0x777777;
     private const RING_START = 240.97;
     private const RING_SWEEP = 302.2;
-    private const CHART_X = 113.03;
-    private const CHART_Y = 92.45;
-    private const CHART_UNIT = 0.8766;
+    // Stitch chart 260x48 viewBox stretched to 300x42 px.
+    private const CHART_X = 77;
+    private const CHART_Y = 104;
+    private const CHART_UNIT_X = 1.1538;
+    private const CHART_UNIT_Y = 0.875;
 
     private var _sleeping as Boolean = false;
     private var _lastHistoryUpdate as Number = 0;
@@ -58,8 +60,8 @@ class fuseView extends WatchUi.WatchFace {
         _metricFont = Application.loadResource(Rez.Fonts.Metric) as Graphics.FontType;
         _bodyFont = Application.loadResource(Rez.Fonts.Body) as Graphics.FontType;
         _labelFont = Application.loadResource(Rez.Fonts.Label) as Graphics.FontType;
-        _iconFont = Application.loadResource(Rez.Fonts.Icons16) as Graphics.FontType;
-        _smallIconFont = Application.loadResource(Rez.Fonts.Icons14) as Graphics.FontType;
+        _iconFont = Application.loadResource(Rez.Fonts.Icons) as Graphics.FontType;
+        _smallIconFont = Application.loadResource(Rez.Fonts.IconsSmall) as Graphics.FontType;
     }
 
     private function x(value as Numeric) as Float {
@@ -132,13 +134,12 @@ class fuseView extends WatchUi.WatchFace {
         _lastHistoryUpdate = now;
     }
 
-    // Stitch chart: 260x48 SVG viewBox fitted into 228x56 px.
     private function chartX(value as Numeric) as Float {
-        return x(CHART_X + value * CHART_UNIT);
+        return x(CHART_X + value * CHART_UNIT_X);
     }
 
     private function chartY(value as Numeric) as Float {
-        return y(CHART_Y + value * CHART_UNIT);
+        return y(CHART_Y + value * CHART_UNIT_Y);
     }
 
     private function drawChart(dc as Dc, resting as Number?) as Void {
@@ -161,7 +162,7 @@ class fuseView extends WatchUi.WatchFace {
             if (resting > max) { max = resting; }
         }
         if (max == 0) {
-            centered(dc, 227, 117, _labelFont, "--", ON_SURFACE_VARIANT);
+            centered(dc, 227, 132, _labelFont, "--", ON_SURFACE_VARIANT);
             return;
         }
         if (max - min < 20) {
@@ -206,7 +207,7 @@ class fuseView extends WatchUi.WatchFace {
             }
         }
 
-        dc.setPenWidth(2);
+        dc.setPenWidth(3);
         dc.setColor(TERTIARY, Graphics.COLOR_TRANSPARENT);
         for (var m = 1; m < 12; m += 1) {
             if (points[m] != null && points[m - 1] != null) {
@@ -219,9 +220,9 @@ class fuseView extends WatchUi.WatchFace {
             if (points[n] != null) {
                 var point = points[n] as Array<Float>;
                 dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-                dc.fillCircle(point[0], point[1], 3.5 * _scale);
+                dc.fillCircle(point[0], point[1], 4.5 * _scale);
                 dc.setColor(TERTIARY, Graphics.COLOR_TRANSPARENT);
-                dc.drawCircle(point[0], point[1], 3.5 * _scale);
+                dc.drawCircle(point[0], point[1], 4.5 * _scale);
             }
         }
     }
@@ -294,13 +295,13 @@ class fuseView extends WatchUi.WatchFace {
         return ["STEPS", number(info.steps), Icons.STEPS];
     }
 
-    // Stitch label row: 14 px icon, 5 px gap, label; the group is centred on the column.
-    private function drawMetric(dc as Dc, center as Numeric, label as String, color as Number,
+    // Label row: 22 px icon, 5 px gap, label, centred on the column; value 42 px below.
+    private function drawMetric(dc as Dc, center as Numeric, baseline as Numeric, label as String, color as Number,
                                 value as String, glyph as String) as Void {
-        var left = center - (14 + 5 + width(dc, label, _labelFont)) / 2.0;
-        icon(dc, left, 313, _smallIconFont, 14, glyph, color);
-        text(dc, left + 19, 326, _labelFont, label, color);
-        centered(dc, center, 359, _metricFont, value, ON_SURFACE);
+        var left = center - (22 + 5 + width(dc, label, _labelFont)) / 2.0;
+        icon(dc, left, baseline - 19, _smallIconFont, 22, glyph, color);
+        text(dc, left + 27, baseline, _labelFont, label, color);
+        centered(dc, center, baseline + 42, _metricFont, value, ON_SURFACE);
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -324,8 +325,8 @@ class fuseView extends WatchUi.WatchFace {
             // AMOLED burn-in: Garmin recommends moving static content up to 4 px each minute.
             var dx = (clock.min % 3 - 1) * 4;
             var dy = (clock.min / 3 % 3 - 1) * 4;
-            centered(dc, 227 + dx, 249 + dy, _timeFont, time, AOD);
-            centered(dc, 227 + dx, 287 + dy, _bodyFont, dateText, AOD);
+            centered(dc, 227 + dx, 246 + dy, _timeFont, time, AOD);
+            centered(dc, 227 + dx, 284 + dy, _bodyFont, dateText, AOD);
             return;
         }
 
@@ -338,44 +339,46 @@ class fuseView extends WatchUi.WatchFace {
 
         drawRing(dc, accent, info.steps, info.stepGoal);
 
-        // Heart-rate header: 16 px icon, 5 px gap, value, 5 px gap, BPM.
+        // Heart-rate header: 28 px icon, 6 px gap, value, 6 px gap, BPM on one baseline.
         var currentHeartRate = now - _lastHeartRateTime <= 600 ? _heartRate : null;
         var heartText = number(currentHeartRate);
         var heartWidth = width(dc, heartText, _metricFont);
-        var heartLeft = 227 - (16 + 5 + heartWidth + 5 + width(dc, "BPM", _labelFont)) / 2.0;
-        icon(dc, heartLeft, 58, _iconFont, 16, Icons.HEART, TERTIARY);
-        text(dc, heartLeft + 21, 77, _metricFont, heartText, ON_SURFACE);
-        text(dc, heartLeft + 26 + heartWidth, 71, _labelFont, "BPM", TERTIARY);
+        var heartLeft = 227 - (28 + 6 + heartWidth + 6 + width(dc, "BPM", _labelFont)) / 2.0;
+        icon(dc, heartLeft, 64, _iconFont, 28, Icons.HEART, TERTIARY);
+        text(dc, heartLeft + 34, 92, _metricFont, heartText, ON_SURFACE);
+        text(dc, heartLeft + 40 + heartWidth, 92, _labelFont, "BPM", TERTIARY);
         drawChart(dc, profile.restingHeartRate);
 
-        // Time row: digits and seconds are top-aligned with a 5 px gap, centred as a group.
+        // Time row: digits and seconds are top-aligned with a 6 px gap, centred as a group.
         var showSeconds = Application.Properties.getValue("ShowSeconds") as Boolean;
         var timeWidth = width(dc, time, _timeFont);
         if (showSeconds) {
             var seconds = clock.sec.format("%02d");
-            var timeLeft = 227 - (timeWidth + 5 + width(dc, seconds, _metricFont)) / 2.0;
-            text(dc, timeLeft, 249, _timeFont, time, ON_SURFACE);
-            text(dc, timeLeft + timeWidth + 5, 190, _metricFont, seconds, accent);
+            var timeLeft = 227 - (timeWidth + 6 + width(dc, seconds, _metricFont)) / 2.0;
+            text(dc, timeLeft, 246, _timeFont, time, ON_SURFACE);
+            text(dc, timeLeft + timeWidth + 6, 180, _metricFont, seconds, accent);
         } else {
-            centered(dc, 227, 249, _timeFont, time, ON_SURFACE);
+            centered(dc, 227, 246, _timeFont, time, ON_SURFACE);
         }
-        // Stitch date row: date, 14 px, dot, 14 px, alarm icon. Next-alarm time has no Connect IQ API.
+        // Date row: date, 12 px, dot, 12 px, 28 px alarm icon. Next-alarm time has no Connect IQ API.
         if (System.getDeviceSettings().alarmCount > 0) {
             var dateWidth = width(dc, dateText, _bodyFont);
             var dotWidth = width(dc, "\u00b7", _bodyFont);
-            var dateLeft = 227 - (dateWidth + 28 + dotWidth + 16) / 2.0;
-            text(dc, dateLeft, 287, _bodyFont, dateText, ON_SURFACE_VARIANT);
-            text(dc, dateLeft + dateWidth + 14, 287, _bodyFont, "\u00b7", OUTLINE);
-            icon(dc, dateLeft + dateWidth + 28 + dotWidth, 274, _iconFont, 16, Icons.ALARM, SECONDARY);
+            var dateLeft = 227 - (dateWidth + 24 + dotWidth + 28) / 2.0;
+            text(dc, dateLeft, 284, _bodyFont, dateText, ON_SURFACE_VARIANT);
+            text(dc, dateLeft + dateWidth + 12, 284, _bodyFont, "\u00b7", OUTLINE);
+            icon(dc, dateLeft + dateWidth + 24 + dotWidth, 260, _iconFont, 28, Icons.ALARM, SECONDARY);
         } else {
-            centered(dc, 227, 287, _bodyFont, dateText, ON_SURFACE_VARIANT);
+            centered(dc, 227, 284, _bodyFont, dateText, ON_SURFACE_VARIANT);
         }
 
-        var columns = [139.5, 227, 314.5];
+        // Outer columns sit 36 px higher so the row follows the ring.
+        var columns = [115, 227, 339];
+        var baselines = [308, 344, 308];
         var colors = [accent, SECONDARY, TERTIARY];
         for (var slot = 0; slot < 3; slot += 1) {
             var shown = metric(Application.Properties.getValue("Metric" + (slot + 1)) as Number, info, profile);
-            drawMetric(dc, columns[slot], shown[0], colors[slot], shown[1], shown[2]);
+            drawMetric(dc, columns[slot], baselines[slot], shown[0], colors[slot], shown[1], shown[2]);
         }
     }
 
