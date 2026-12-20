@@ -39,6 +39,8 @@ class fuseView extends WatchUi.WatchFace {
     private var _metricFont as Graphics.FontType = Graphics.FONT_SMALL;
     private var _bodyFont as Graphics.FontType = Graphics.FONT_TINY;
     private var _labelFont as Graphics.FontType = Graphics.FONT_XTINY;
+    private var _iconFont as Graphics.FontType = Graphics.FONT_XTINY;
+    private var _smallIconFont as Graphics.FontType = Graphics.FONT_XTINY;
 
     function initialize() {
         WatchFace.initialize();
@@ -53,6 +55,8 @@ class fuseView extends WatchUi.WatchFace {
         _metricFont = Application.loadResource(Rez.Fonts.Metric) as Graphics.FontType;
         _bodyFont = Application.loadResource(Rez.Fonts.Body) as Graphics.FontType;
         _labelFont = Application.loadResource(Rez.Fonts.Label) as Graphics.FontType;
+        _iconFont = Application.loadResource(Rez.Fonts.Icons16) as Graphics.FontType;
+        _smallIconFont = Application.loadResource(Rez.Fonts.Icons14) as Graphics.FontType;
     }
 
     private function x(value as Numeric) as Float {
@@ -234,50 +238,17 @@ class fuseView extends WatchUi.WatchFace {
         }
     }
 
-    // Icons are drawn around their centre within the Stitch icon box (16 or 14 px).
-    private function drawHeart(dc as Dc, cx as Numeric, cy as Numeric) as Void {
-        dc.setColor(TERTIARY, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(x(cx - 3.5), y(cy - 2), 3.5 * _scale);
-        dc.fillCircle(x(cx + 3.5), y(cy - 2), 3.5 * _scale);
-        dc.fillPolygon([[x(cx - 6.9), y(cy - 0.8)], [x(cx + 6.9), y(cy - 0.8)], [x(cx), y(cy + 6)]]);
-    }
-
-    private function drawWalker(dc as Dc, cx as Numeric, cy as Numeric, color as Number) as Void {
-        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(x(cx), y(cy - 5.5), 1.8 * _scale);
-        dc.drawLine(x(cx), y(cy - 2.5), x(cx), y(cy + 2.5));
-        dc.drawLine(x(cx), y(cy - 0.5), x(cx - 3.5), y(cy + 2));
-        dc.drawLine(x(cx), y(cy + 2.5), x(cx - 3.5), y(cy + 6));
-        dc.drawLine(x(cx), y(cy + 2.5), x(cx + 3.5), y(cy + 6));
-    }
-
-    private function drawFlame(dc as Dc, cx as Numeric, cy as Numeric) as Void {
-        dc.setColor(SECONDARY, Graphics.COLOR_TRANSPARENT);
-        dc.fillPolygon([[x(cx + 0.5), y(cy - 6)], [x(cx + 4.5), y(cy + 2.5)], [x(cx), y(cy + 6)],
-                        [x(cx - 4.5), y(cy + 2.5)]]);
-    }
-
-    private function drawLungs(dc as Dc, cx as Numeric, cy as Numeric) as Void {
-        dc.setColor(TERTIARY, Graphics.COLOR_TRANSPARENT);
-        dc.drawLine(x(cx), y(cy - 6), x(cx), y(cy));
-        dc.drawLine(x(cx), y(cy - 1), x(cx - 3), y(cy + 2));
-        dc.drawLine(x(cx), y(cy - 1), x(cx + 3), y(cy + 2));
-        dc.drawCircle(x(cx - 4), y(cy + 2.5), 2.8 * _scale);
-        dc.drawCircle(x(cx + 4), y(cy + 2.5), 2.8 * _scale);
+    // Icon glyphs fill a size x size box whose top-left is (left, top).
+    private function icon(dc as Dc, left as Numeric, top as Numeric, font as Graphics.FontType, size as Number,
+                          glyph as String, color as Number) as Void {
+        text(dc, left, top + size, font, glyph, color);
     }
 
     // Stitch label row: 14 px icon, 5 px gap, label; the group is centred on the column.
     private function drawMetric(dc as Dc, center as Numeric, label as String, color as Number,
-                                value as String, icon as Number) as Void {
+                                value as String, glyph as String) as Void {
         var left = center - (14 + 5 + width(dc, label, _labelFont)) / 2.0;
-        dc.setPenWidth(round(1.5 * _scale));
-        if (icon == 0) {
-            drawWalker(dc, left + 7, 321, color);
-        } else if (icon == 1) {
-            drawFlame(dc, left + 7, 321);
-        } else {
-            drawLungs(dc, left + 7, 321);
-        }
+        icon(dc, left, 313, _smallIconFont, 14, glyph, color);
         text(dc, left + 19, 326, _labelFont, label, color);
         centered(dc, center, 359, _metricFont, value, ON_SURFACE);
     }
@@ -319,7 +290,7 @@ class fuseView extends WatchUi.WatchFace {
         var heartText = number(currentHeartRate);
         var heartWidth = width(dc, heartText, _metricFont);
         var heartLeft = 227 - (16 + 5 + heartWidth + 5 + width(dc, "BPM", _labelFont)) / 2.0;
-        drawHeart(dc, heartLeft + 8, 66);
+        icon(dc, heartLeft, 58, _iconFont, 16, Icons.HEART, TERTIARY);
         text(dc, heartLeft + 21, 77, _metricFont, heartText, ON_SURFACE);
         text(dc, heartLeft + 26 + heartWidth, 71, _labelFont, "BPM", TERTIARY);
         drawChart(dc);
@@ -337,9 +308,9 @@ class fuseView extends WatchUi.WatchFace {
         }
         centered(dc, 227, 287, _bodyFont, dateText, ON_SURFACE_VARIANT);
 
-        drawMetric(dc, 139.5, "STEPS", accent, number(info.steps), 0);
-        drawMetric(dc, 227, "KCAL", SECONDARY, number(info.calories), 1);
-        drawMetric(dc, 314.5, "VO2", TERTIARY, number(profile.vo2maxRunning), 2);
+        drawMetric(dc, 139.5, "STEPS", accent, number(info.steps), Icons.STEPS);
+        drawMetric(dc, 227, "KCAL", SECONDARY, number(info.calories), Icons.CALORIES);
+        drawMetric(dc, 314.5, "VO2", TERTIARY, number(profile.vo2maxRunning), Icons.VO2);
     }
 
     function onSettingsChanged() as Void {
