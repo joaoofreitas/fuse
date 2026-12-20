@@ -48,10 +48,12 @@ SPECS = [
     ("metric", "BarlowCondensed-SemiBold.ttf", 40, DIGITS + ",.%-KM", True, 0),
     ("body", "BarlowCondensed-Medium.ttf", 28, UPPER + DIGITS + " :-\u00b7", True, 0),
     ("label", "BarlowCondensed-SemiBold.ttf", 22, UPPER + DIGITS + " -", False, 1),
+    ("widget_value", "BarlowCondensed-SemiBold.ttf", 34, DIGITS + ",.%-KM", True, 0),
+    ("widget_label", "BarlowCondensed-SemiBold.ttf", 19, UPPER + DIGITS + " -", False, 1),
 ]
 
-# (resource, px): header icons (heart, alarm) and metric label icons.
-ICON_SPECS = [("icons", 28), ("icons_small", 22)]
+# (resource, px): header icons (heart, alarm) and widget label icons.
+ICON_SPECS = [("icons", 28), ("icons_small", 20)]
 ICON_AXES = {"FILL": 0, "GRAD": 0, "opsz": 20, "wght": 500}
 FILLED_ICONS = {"favorite"}
 

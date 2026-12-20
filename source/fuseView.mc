@@ -44,6 +44,8 @@ class fuseView extends WatchUi.WatchFace {
     private var _metricFont as Graphics.FontType = Graphics.FONT_SMALL;
     private var _bodyFont as Graphics.FontType = Graphics.FONT_TINY;
     private var _labelFont as Graphics.FontType = Graphics.FONT_XTINY;
+    private var _widgetValueFont as Graphics.FontType = Graphics.FONT_SMALL;
+    private var _widgetLabelFont as Graphics.FontType = Graphics.FONT_XTINY;
     private var _iconFont as Graphics.FontType = Graphics.FONT_XTINY;
     private var _smallIconFont as Graphics.FontType = Graphics.FONT_XTINY;
 
@@ -60,6 +62,8 @@ class fuseView extends WatchUi.WatchFace {
         _metricFont = Application.loadResource(Rez.Fonts.Metric) as Graphics.FontType;
         _bodyFont = Application.loadResource(Rez.Fonts.Body) as Graphics.FontType;
         _labelFont = Application.loadResource(Rez.Fonts.Label) as Graphics.FontType;
+        _widgetValueFont = Application.loadResource(Rez.Fonts.WidgetValue) as Graphics.FontType;
+        _widgetLabelFont = Application.loadResource(Rez.Fonts.WidgetLabel) as Graphics.FontType;
         _iconFont = Application.loadResource(Rez.Fonts.Icons) as Graphics.FontType;
         _smallIconFont = Application.loadResource(Rez.Fonts.IconsSmall) as Graphics.FontType;
     }
@@ -295,13 +299,13 @@ class fuseView extends WatchUi.WatchFace {
         return ["STEPS", number(info.steps), Icons.STEPS];
     }
 
-    // Label row: 22 px icon, 5 px gap, label, centred on the column; value 42 px below.
+    // Label row: 20 px icon, 5 px gap, label, centred on the column; value 32 px below.
     private function drawMetric(dc as Dc, center as Numeric, baseline as Numeric, label as String, color as Number,
                                 value as String, glyph as String) as Void {
-        var left = center - (22 + 5 + width(dc, label, _labelFont)) / 2.0;
-        icon(dc, left, baseline - 19, _smallIconFont, 22, glyph, color);
-        text(dc, left + 27, baseline, _labelFont, label, color);
-        centered(dc, center, baseline + 42, _metricFont, value, ON_SURFACE);
+        var left = center - (20 + 5 + width(dc, label, _widgetLabelFont)) / 2.0;
+        icon(dc, left, baseline - 16, _smallIconFont, 20, glyph, color);
+        text(dc, left + 25, baseline, _widgetLabelFont, label, color);
+        centered(dc, center, baseline + 32, _widgetValueFont, value, ON_SURFACE);
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -325,8 +329,8 @@ class fuseView extends WatchUi.WatchFace {
             // AMOLED burn-in: Garmin recommends moving static content up to 4 px each minute.
             var dx = (clock.min % 3 - 1) * 4;
             var dy = (clock.min / 3 % 3 - 1) * 4;
-            centered(dc, 227 + dx, 246 + dy, _timeFont, time, AOD);
-            centered(dc, 227 + dx, 284 + dy, _bodyFont, dateText, AOD);
+            centered(dc, 227 + dx, 258 + dy, _timeFont, time, AOD);
+            centered(dc, 227 + dx, 296 + dy, _bodyFont, dateText, AOD);
             return;
         }
 
@@ -349,32 +353,26 @@ class fuseView extends WatchUi.WatchFace {
         text(dc, heartLeft + 40 + heartWidth, 92, _labelFont, "BPM", TERTIARY);
         drawChart(dc, profile.restingHeartRate);
 
-        // Time row: digits and seconds are top-aligned with a 6 px gap, centred as a group.
-        var showSeconds = Application.Properties.getValue("ShowSeconds") as Boolean;
-        var timeWidth = width(dc, time, _timeFont);
-        if (showSeconds) {
-            var seconds = clock.sec.format("%02d");
-            var timeLeft = 227 - (timeWidth + 6 + width(dc, seconds, _metricFont)) / 2.0;
-            text(dc, timeLeft, 246, _timeFont, time, ON_SURFACE);
-            text(dc, timeLeft + timeWidth + 6, 180, _metricFont, seconds, accent);
-        } else {
-            centered(dc, 227, 246, _timeFont, time, ON_SURFACE);
+        // Time row: digits are centred; seconds hang off the right, top-aligned with a 6 px gap.
+        centered(dc, 227, 258, _timeFont, time, ON_SURFACE);
+        if (Application.Properties.getValue("ShowSeconds") as Boolean) {
+            text(dc, 227 + width(dc, time, _timeFont) / 2.0 + 6, 192, _metricFont, clock.sec.format("%02d"), accent);
         }
         // Date row: date, 12 px, dot, 12 px, 28 px alarm icon. Next-alarm time has no Connect IQ API.
         if (System.getDeviceSettings().alarmCount > 0) {
             var dateWidth = width(dc, dateText, _bodyFont);
             var dotWidth = width(dc, "\u00b7", _bodyFont);
             var dateLeft = 227 - (dateWidth + 24 + dotWidth + 28) / 2.0;
-            text(dc, dateLeft, 284, _bodyFont, dateText, ON_SURFACE_VARIANT);
-            text(dc, dateLeft + dateWidth + 12, 284, _bodyFont, "\u00b7", OUTLINE);
-            icon(dc, dateLeft + dateWidth + 24 + dotWidth, 260, _iconFont, 28, Icons.ALARM, SECONDARY);
+            text(dc, dateLeft, 296, _bodyFont, dateText, ON_SURFACE_VARIANT);
+            text(dc, dateLeft + dateWidth + 12, 296, _bodyFont, "\u00b7", OUTLINE);
+            icon(dc, dateLeft + dateWidth + 24 + dotWidth, 272, _iconFont, 28, Icons.ALARM, SECONDARY);
         } else {
-            centered(dc, 227, 284, _bodyFont, dateText, ON_SURFACE_VARIANT);
+            centered(dc, 227, 296, _bodyFont, dateText, ON_SURFACE_VARIANT);
         }
 
-        // Outer columns sit 36 px higher so the row follows the ring.
-        var columns = [115, 227, 339];
-        var baselines = [308, 344, 308];
+        // Outer columns sit 32 px higher so the row follows the ring.
+        var columns = [119, 227, 335];
+        var baselines = [324, 356, 324];
         var colors = [accent, SECONDARY, TERTIARY];
         for (var slot = 0; slot < 3; slot += 1) {
             var shown = metric(Application.Properties.getValue("Metric" + (slot + 1)) as Number, info, profile);

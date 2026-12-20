@@ -3,6 +3,8 @@
     <font id="Metric" filename="metric.fnt" antialias="true" />
     <font id="Body" filename="body.fnt" antialias="true" />
     <font id="Label" filename="label.fnt" antialias="true" />
+    <font id="WidgetValue" filename="widget_value.fnt" antialias="true" />
+    <font id="WidgetLabel" filename="widget_label.fnt" antialias="true" />
     <font id="Icons" filename="icons.fnt" antialias="true" />
     <font id="IconsSmall" filename="icons_small.fnt" antialias="true" />
 </fonts>
