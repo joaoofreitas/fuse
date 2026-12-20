@@ -49,7 +49,7 @@ SPECS = [
     ("body", "BarlowCondensed-Medium.ttf", 28, UPPER + DIGITS + " :-\u00b7", True, 0),
     ("label", "BarlowCondensed-SemiBold.ttf", 22, UPPER + DIGITS + " -\u00b0", False, 1),
     ("widget_value", "BarlowCondensed-SemiBold.ttf", 34, DIGITS + ",.%-KM", True, 0),
-    ("widget_label", "BarlowCondensed-SemiBold.ttf", 19, UPPER + DIGITS + " -", False, 1),
+    ("widget_label", "BarlowCondensed-SemiBold.ttf", 19, UPPER + DIGITS + " -%", False, 1),
 ]
 
 # (resource, px): header icons (heart, alarm) and widget label icons.

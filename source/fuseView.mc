@@ -255,7 +255,40 @@ class fuseView extends WatchUi.WatchFace {
         return (value / 1000).format("%d") + "," + (value % 1000).format("%03d");
     }
 
-    private function drawRing(dc as Dc, accent as Number, steps as Number?, stepGoal as Number?) as Void {
+    // Ring setting values: 0 off, 1 steps, 2 floors, 3 weekly intensity minutes (moderate + 2 x vigorous),
+    // 4 body battery, 5 watch battery. Returns [progress 0..1 or null, icon].
+    private function ringGoal(id as Number, info as ActivityMonitor.Info) as Array {
+        var value = null;
+        var goal = 100;
+        var glyph = Icons.BATTERY_FULL;
+        if (id == 1) {
+            value = info.steps;
+            goal = info.stepGoal;
+            glyph = Icons.STEPS;
+        } else if (id == 2) {
+            value = info.floorsClimbed;
+            goal = info.floorsClimbedGoal;
+            glyph = Icons.FLOORS;
+        } else if (id == 3) {
+            var week = info.activeMinutesWeek;
+            if (week != null) { value = week.moderate + 2 * week.vigorous; }
+            goal = info.activeMinutesWeekGoal;
+            glyph = Icons.ACTIVE_MINUTES;
+        } else if (id == 4) {
+            if (SensorHistory has :getBodyBatteryHistory) {
+                var sample = SensorHistory.getBodyBatteryHistory({:period => 1}).next();
+                if (sample != null && sample.data != null) { value = sample.data; }
+            }
+            glyph = Icons.BODY_BATTERY;
+        } else {
+            value = System.getSystemStats().battery;
+        }
+        if (value == null || goal == null || goal <= 0) { return [null, glyph]; }
+        var progress = value.toFloat() / goal;
+        return [progress > 1.0 ? 1.0 : (progress < 0.0 ? 0.0 : progress), glyph];
+    }
+
+    private function drawRing(dc as Dc, accent as Number, ring as Number, info as ActivityMonitor.Info) as Void {
         dc.setPenWidth(1);
         dc.setColor(TICK, Graphics.COLOR_TRANSPARENT);
         for (var hour = 0; hour < 12; hour += 1) {
@@ -265,15 +298,24 @@ class fuseView extends WatchUi.WatchFace {
             dc.drawLine(x(227 + 213 * sin), y(227 - 213 * cos), x(227 + 221 * sin), y(227 - 221 * cos));
         }
 
+        if (ring == 0) { return; }
         dc.setPenWidth(round(3 * _scale));
         dc.setColor(TRACK, Graphics.COLOR_TRANSPARENT);
         dc.drawArc(x(227), y(227), 221 * _scale, Graphics.ARC_CLOCKWISE, RING_START, RING_START - RING_SWEEP);
-        if (stepGoal != null && stepGoal > 0 && steps != null && steps > 0) {
-            var progress = steps > stepGoal ? 1.0 : steps.toFloat() / stepGoal;
+        var goal = ringGoal(ring, info);
+        var progress = goal[0] as Float?;
+        if (progress != null && progress > 0) {
             dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
             dc.drawArc(x(227), y(227), 221 * _scale, Graphics.ARC_CLOCKWISE, RING_START,
                        RING_START - RING_SWEEP * progress);
         }
+
+        // Ring legend in the gap at 6 o'clock: 20 px icon, 5 px gap, percent; max r 202, 18 px below the
+        // bottom zone.
+        var percent = progress == null ? "--" : (progress * 100).toNumber().format("%d") + "%";
+        var left = 227 - (20 + 5 + width(dc, percent, _widgetLabelFont)) / 2.0;
+        icon(dc, left, 422 - 16, _smallIconFont, 20, goal[1] as String, OUTLINE);
+        text(dc, left + 25, 422, _widgetLabelFont, percent, OUTLINE);
     }
 
     // Icon glyphs fill a size x size box whose top-left is (left, top).
@@ -354,7 +396,7 @@ class fuseView extends WatchUi.WatchFace {
         var profile = UserProfile.getProfile();
         var accent = Application.Properties.getValue("AccentColor") as Number;
 
-        drawRing(dc, accent, info.steps, info.stepGoal);
+        drawRing(dc, accent, Application.Properties.getValue("Ring") as Number, info);
 
         drawZone(dc, true, now, info, profile, accent);
 

@@ -12,6 +12,9 @@
     <string id="ColorCoral">Coral</string>
     <string id="FourHours">4 Hours</string>
     <string id="TwelveHours">12 Hours</string>
+    <string id="RingTitle">Ring</string>
+    <string id="RingOff">Off</string>
+    <string id="RingIntensity">Intensity Minutes (Week)</string>
     <string id="TopZoneTitle">Top Zone</string>
     <string id="TopChartTitle">Top Chart</string>
     <string id="Top1Title">Top Left Metric</string>

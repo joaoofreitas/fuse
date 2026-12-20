@@ -14,6 +14,16 @@
             <listEntry value="12">@Strings.TwelveHours</listEntry>
         </settingConfig>
     </setting>
+    <setting propertyKey="@Properties.Ring" title="@Strings.RingTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.RingOff</listEntry>
+            <listEntry value="1">@Strings.MetricSteps</listEntry>
+            <listEntry value="2">@Strings.MetricFloors</listEntry>
+            <listEntry value="3">@Strings.RingIntensity</listEntry>
+            <listEntry value="4">@Strings.MetricBodyBattery</listEntry>
+            <listEntry value="5">@Strings.MetricBattery</listEntry>
+        </settingConfig>
+    </setting>
     <setting propertyKey="@Properties.ShowSeconds" title="@Strings.ShowSecondsTitle">
         <settingConfig type="boolean" />
     </setting>

@@ -18,6 +18,9 @@ function settingsOptions() as Dictionary<String, Array<Array>> {
         "AccentColor" => [[0xB6D4C3, 0xD7C3B0, 0xE2A199, 0xDBE3EE],
                           [Rez.Strings.ColorSage, Rez.Strings.ColorSand, Rez.Strings.ColorCoral, Rez.Strings.ColorWhite]],
         "ChartHours" => [[4, 12], [Rez.Strings.FourHours, Rez.Strings.TwelveHours]],
+        "Ring" => [[0, 1, 2, 3, 4, 5],
+                   [Rez.Strings.RingOff, Rez.Strings.MetricSteps, Rez.Strings.MetricFloors, Rez.Strings.RingIntensity,
+                    Rez.Strings.MetricBodyBattery, Rez.Strings.MetricBattery]],
         "TopZone" => zones,
         "TopChart" => charts,
         "Top1" => metrics,
@@ -44,6 +47,7 @@ class fuseSettingsMenu extends WatchUi.Menu2 {
     function initialize() {
         Menu2.initialize({:title => Rez.Strings.AppName});
         var lists = [["AccentColor", Rez.Strings.AccentColorTitle], ["ChartHours", Rez.Strings.ChartHoursTitle],
+                     ["Ring", Rez.Strings.RingTitle],
                      ["TopZone", Rez.Strings.TopZoneTitle], ["TopChart", Rez.Strings.TopChartTitle],
                      ["Top1", Rez.Strings.Top1Title], ["Top2", Rez.Strings.Top2Title], ["Top3", Rez.Strings.Top3Title],
                      ["BottomZone", Rez.Strings.BottomZoneTitle], ["BottomChart", Rez.Strings.BottomChartTitle],
