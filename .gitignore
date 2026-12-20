@@ -1,0 +1,27 @@
+# Garmin Connect IQ Build & Cache Outputs
+bin/
+gen/
+*.prg
+*.prg.debug.xml
+*.iq
+*.mir
+*.mbc
+*.idx
+
+# Security & Signing Keys (Never commit your developer key!)
+*.der
+*.pem
+developer_key*
+
+# IDE & Editor Files
+.vscode/
+.settings/
+.project
+.classpath
+*.swp
+*.swo
+*~
+
+# OS Generated Files
+.DS_Store
+Thumbs.db
