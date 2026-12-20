@@ -37,6 +37,13 @@ class fuseView extends WatchUi.WatchFace {
     private var _lastHeartRateTime as Number = 0;
     private var _history as Array<Number> = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     private var _heartRate as Number? = null;
+    private var _scan as ActivityMonitor.HeartRateIterator? = null;
+    private var _scanHours as Number = 4;
+    private var _scanStart as Number = 0;
+    private var _scanSums as Array<Number> = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    private var _scanCounts as Array<Number> = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    private var _scanLatest as Number? = null;
+    private var _scanLatestTime as Number = 0;
     private var _scale as Float = 1.0;
     private var _xOffset as Number = 0;
     private var _yOffset as Number = 0;
@@ -97,45 +104,52 @@ class fuseView extends WatchUi.WatchFace {
         text(dc, center - width(dc, value, font) / 2.0, baseline, font, value, color);
     }
 
+    // History can hold thousands of samples (dense during activities), so one scan is spread over
+    // several updates, at most 1000 samples each, to stay under the watchdog limit.
     private function refreshHistory(now as Number) as Void {
-        var hours = Application.Properties.getValue("ChartHours") as Number;
-        var duration = new Time.Duration(hours * 3600);
-        var iterator = ActivityMonitor.getHeartRateHistory(duration, true);
-        var values = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-        var counts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-        var latest = null;
-        var latestTime = 0;
-        var sample = iterator.next();
+        if (_scan == null) {
+            _scanHours = Application.Properties.getValue("ChartHours") as Number;
+            _scan = ActivityMonitor.getHeartRateHistory(new Time.Duration(_scanHours * 3600), true);
+            _scanStart = now;
+            _scanSums = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+            _scanCounts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+            _scanLatest = null;
+            _scanLatestTime = 0;
+            _lastHistoryUpdate = now;
+        }
+        var window = _scanHours * 3600;
+        var sample = (_scan as ActivityMonitor.HeartRateIterator).next();
         var count = 0;
-
-        while (sample != null && count < 1500) {
+        while (sample != null) {
             var rate = sample.heartRate;
             var when = sample.when;
             if (rate != null && when != null && rate != ActivityMonitor.INVALID_HR_SAMPLE && rate > 0) {
-                var age = now - when.value();
-                if (age >= 0 && age < hours * 3600) {
-                    if (latest == null && age <= 600) {
-                        latest = rate;
-                        latestTime = when.value();
+                var age = _scanStart - when.value();
+                if (age >= window) { break; }
+                if (age >= 0) {
+                    if (_scanLatest == null && age <= 600) {
+                        _scanLatest = rate;
+                        _scanLatestTime = when.value();
                     }
-                    var bucket = 11 - (age * 12 / (hours * 3600));
-                    values[bucket] += rate;
-                    counts[bucket] += 1;
+                    var bucket = 11 - (age * 12 / window);
+                    _scanSums[bucket] += rate;
+                    _scanCounts[bucket] += 1;
                 }
             }
-            sample = iterator.next();
             count += 1;
+            if (count >= 1000) { return; }
+            sample = (_scan as ActivityMonitor.HeartRateIterator).next();
         }
 
         for (var i = 0; i < 12; i += 1) {
-            if (counts[i] > 0) {
-                values[i] = values[i] / counts[i];
+            if (_scanCounts[i] > 0) {
+                _scanSums[i] = _scanSums[i] / _scanCounts[i];
             }
         }
-        _history = values;
-        _heartRate = latest;
-        _lastHeartRateTime = latestTime;
-        _lastHistoryUpdate = now;
+        _history = _scanSums;
+        _heartRate = _scanLatest;
+        _lastHeartRateTime = _scanLatestTime;
+        _scan = null;
     }
 
     private function chartX(value as Numeric) as Float {
@@ -334,7 +348,7 @@ class fuseView extends WatchUi.WatchFace {
             return;
         }
 
-        if (_lastHistoryUpdate == 0 || now - _lastHistoryUpdate >= 300 || now < _lastHistoryUpdate) {
+        if (_scan != null || _lastHistoryUpdate == 0 || now - _lastHistoryUpdate >= 300 || now < _lastHistoryUpdate) {
             refreshHistory(now);
         }
         var info = ActivityMonitor.getInfo();
@@ -358,16 +372,13 @@ class fuseView extends WatchUi.WatchFace {
         if (Application.Properties.getValue("ShowSeconds") as Boolean) {
             text(dc, 227 + width(dc, time, _timeFont) / 2.0 + 6, 192, _metricFont, clock.sec.format("%02d"), accent);
         }
-        // Date row: date, 12 px, dot, 12 px, 28 px alarm icon. Next-alarm time has no Connect IQ API.
+        // Date row: date centred under the time digits; dot and 28 px alarm icon hang off the right
+        // with 12 px gaps. Next-alarm time has no Connect IQ API.
+        centered(dc, 227, 296, _bodyFont, dateText, ON_SURFACE_VARIANT);
         if (System.getDeviceSettings().alarmCount > 0) {
-            var dateWidth = width(dc, dateText, _bodyFont);
-            var dotWidth = width(dc, "\u00b7", _bodyFont);
-            var dateLeft = 227 - (dateWidth + 24 + dotWidth + 28) / 2.0;
-            text(dc, dateLeft, 296, _bodyFont, dateText, ON_SURFACE_VARIANT);
-            text(dc, dateLeft + dateWidth + 12, 296, _bodyFont, "\u00b7", OUTLINE);
-            icon(dc, dateLeft + dateWidth + 24 + dotWidth, 272, _iconFont, 28, Icons.ALARM, SECONDARY);
-        } else {
-            centered(dc, 227, 296, _bodyFont, dateText, ON_SURFACE_VARIANT);
+            var dotLeft = 227 + width(dc, dateText, _bodyFont) / 2.0 + 12;
+            text(dc, dotLeft, 296, _bodyFont, "\u00b7", OUTLINE);
+            icon(dc, dotLeft + width(dc, "\u00b7", _bodyFont) + 12, 272, _iconFont, 28, Icons.ALARM, SECONDARY);
         }
 
         // Outer columns sit 32 px higher so the row follows the ring.
@@ -382,6 +393,7 @@ class fuseView extends WatchUi.WatchFace {
 
     function onSettingsChanged() as Void {
         _lastHistoryUpdate = 0;
+        _scan = null;
     }
 
     function onExitSleep() as Void {
