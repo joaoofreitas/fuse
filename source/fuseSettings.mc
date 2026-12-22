@@ -4,23 +4,40 @@ import Toybox.WatchUi;
 
 // On-watch settings: mirrors resources/settings/settings.xml.
 function settingsOptions() as Dictionary<String, Array<Array>> {
-    var metrics = [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    var metrics = [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
                    [Rez.Strings.MetricSteps, Rez.Strings.MetricCalories, Rez.Strings.MetricVO2Max,
                     Rez.Strings.MetricFloors, Rez.Strings.MetricDistance, Rez.Strings.MetricActiveMinutes,
                     Rez.Strings.MetricStress, Rez.Strings.MetricRecovery, Rez.Strings.MetricBattery,
-                    Rez.Strings.MetricBodyBattery]];
-    var zones = [[0, 1], [Rez.Strings.ZoneMetrics, Rez.Strings.ZoneChart]];
+                    Rez.Strings.MetricBodyBattery, Rez.Strings.MetricNone]];
+    var zones = [[0, 1, 2], [Rez.Strings.ZoneMetrics, Rez.Strings.ZoneChart, Rez.Strings.ZoneOff]];
     var charts = [[0, 1, 2, 3, 4, 5, 6, 7],
                   [Rez.Strings.ChartHeartRate, Rez.Strings.MetricBodyBattery, Rez.Strings.MetricStress,
                    Rez.Strings.ChartPulseOx, Rez.Strings.ChartElevation, Rez.Strings.ChartLoad,
                    Rez.Strings.ChartTemperature, Rez.Strings.ChartSteps]];
+    var colors = [[0, 0xB6D4C3, 0xD7C3B0, 0xE2A199, 0xDBE3EE, 0xA9C8E8, 0xE9C46A,
+                   0xC5B4E3, 0xECA9C0, 0x8EDDC8, 0x7EB5F2, 0xF5A76B, 0xF2E58A, 0xFFFFFF],
+                  [Rez.Strings.ColorDefault, Rez.Strings.ColorSage, Rez.Strings.ColorSand, Rez.Strings.ColorCoral,
+                   Rez.Strings.ColorWhite, Rez.Strings.ColorSky, Rez.Strings.ColorAmber, Rez.Strings.ColorLavender,
+                   Rez.Strings.ColorRose, Rez.Strings.ColorMint, Rez.Strings.ColorBlue, Rez.Strings.ColorOrange,
+                   Rez.Strings.ColorYellow, Rez.Strings.ColorBrightWhite]];
     return {
-        "AccentColor" => [[0xB6D4C3, 0xD7C3B0, 0xE2A199, 0xDBE3EE, 0xA9C8E8, 0xE9C46A],
+        "AccentColor" => [[0xB6D4C3, 0xD7C3B0, 0xE2A199, 0xDBE3EE, 0xA9C8E8, 0xE9C46A,
+                           0xC5B4E3, 0xECA9C0, 0x8EDDC8, 0x7EB5F2, 0xF5A76B, 0xF2E58A, 0xFFFFFF],
                           [Rez.Strings.ColorSage, Rez.Strings.ColorSand, Rez.Strings.ColorCoral, Rez.Strings.ColorWhite,
-                           Rez.Strings.ColorSky, Rez.Strings.ColorAmber]],
-        "ChartColor" => [[0xFFBCB4, 0xB6D4C3, 0xD7C3B0, 0xDBE3EE, 0xA9C8E8, 0xE9C46A],
+                           Rez.Strings.ColorSky, Rez.Strings.ColorAmber, Rez.Strings.ColorLavender, Rez.Strings.ColorRose,
+                           Rez.Strings.ColorMint, Rez.Strings.ColorBlue, Rez.Strings.ColorOrange, Rez.Strings.ColorYellow,
+                           Rez.Strings.ColorBrightWhite]],
+        "ChartColor" => [[0xFFBCB4, 0xB6D4C3, 0xD7C3B0, 0xDBE3EE, 0xA9C8E8, 0xE9C46A,
+                          0xC5B4E3, 0xECA9C0, 0x8EDDC8, 0x7EB5F2, 0xF5A76B, 0xF2E58A, 0xFFFFFF],
                          [Rez.Strings.ColorCoral, Rez.Strings.ColorSage, Rez.Strings.ColorSand, Rez.Strings.ColorWhite,
-                          Rez.Strings.ColorSky, Rez.Strings.ColorAmber]],
+                          Rez.Strings.ColorSky, Rez.Strings.ColorAmber, Rez.Strings.ColorLavender, Rez.Strings.ColorRose,
+                          Rez.Strings.ColorMint, Rez.Strings.ColorBlue, Rez.Strings.ColorOrange, Rez.Strings.ColorYellow,
+                          Rez.Strings.ColorBrightWhite]],
+        "TimeColor" => colors,
+        "DateColor" => colors,
+        "DataColor" => colors,
+        "MetricColor" => colors,
+        "RingColor" => colors,
         "ChartHours" => [[4, 12], [Rez.Strings.FourHours, Rez.Strings.TwelveHours]],
         "Ring" => [[0, 1, 2, 3, 4, 5],
                    [Rez.Strings.RingOff, Rez.Strings.MetricSteps, Rez.Strings.MetricFloors, Rez.Strings.RingIntensity,
@@ -51,7 +68,10 @@ class fuseSettingsMenu extends WatchUi.Menu2 {
     function initialize() {
         Menu2.initialize({:title => Rez.Strings.AppName});
         var lists = [["AccentColor", Rez.Strings.AccentColorTitle],
-                     ["ChartColor", Rez.Strings.ChartColorTitle], ["ChartHours", Rez.Strings.ChartHoursTitle],
+                     ["ChartColor", Rez.Strings.ChartColorTitle],
+                     ["TimeColor", Rez.Strings.TimeColorTitle], ["DateColor", Rez.Strings.DateColorTitle],
+                     ["DataColor", Rez.Strings.DataColorTitle], ["MetricColor", Rez.Strings.MetricColorTitle],
+                     ["RingColor", Rez.Strings.RingColorTitle], ["ChartHours", Rez.Strings.ChartHoursTitle],
                      ["Ring", Rez.Strings.RingTitle],
                      ["TopZone", Rez.Strings.TopZoneTitle], ["TopChart", Rez.Strings.TopChartTitle],
                      ["Top1", Rez.Strings.Top1Title], ["Top2", Rez.Strings.Top2Title], ["Top3", Rez.Strings.Top3Title],
@@ -64,6 +84,8 @@ class fuseSettingsMenu extends WatchUi.Menu2 {
         }
         addItem(new WatchUi.ToggleMenuItem(Rez.Strings.ShowSecondsTitle, null, "ShowSeconds",
                                            Application.Properties.getValue("ShowSeconds") as Boolean, null));
+        addItem(new WatchUi.ToggleMenuItem(Rez.Strings.ShowDateTitle, null, "ShowDate",
+                                           Application.Properties.getValue("ShowDate") as Boolean, null));
         addItem(new WatchUi.ToggleMenuItem(Rez.Strings.DateAboveTitle, null, "DateAbove",
                                            Application.Properties.getValue("DateAbove") as Boolean, null));
     }

@@ -8,6 +8,13 @@
             <listEntry value="0xDBE3EE">@Strings.ColorWhite</listEntry>
             <listEntry value="0xA9C8E8">@Strings.ColorSky</listEntry>
             <listEntry value="0xE9C46A">@Strings.ColorAmber</listEntry>
+            <listEntry value="0xC5B4E3">@Strings.ColorLavender</listEntry>
+            <listEntry value="0xECA9C0">@Strings.ColorRose</listEntry>
+            <listEntry value="0x8EDDC8">@Strings.ColorMint</listEntry>
+            <listEntry value="0x7EB5F2">@Strings.ColorBlue</listEntry>
+            <listEntry value="0xF5A76B">@Strings.ColorOrange</listEntry>
+            <listEntry value="0xF2E58A">@Strings.ColorYellow</listEntry>
+            <listEntry value="0xFFFFFF">@Strings.ColorBrightWhite</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.ChartColor" title="@Strings.ChartColorTitle">
@@ -18,6 +25,103 @@
             <listEntry value="0xDBE3EE">@Strings.ColorWhite</listEntry>
             <listEntry value="0xA9C8E8">@Strings.ColorSky</listEntry>
             <listEntry value="0xE9C46A">@Strings.ColorAmber</listEntry>
+            <listEntry value="0xC5B4E3">@Strings.ColorLavender</listEntry>
+            <listEntry value="0xECA9C0">@Strings.ColorRose</listEntry>
+            <listEntry value="0x8EDDC8">@Strings.ColorMint</listEntry>
+            <listEntry value="0x7EB5F2">@Strings.ColorBlue</listEntry>
+            <listEntry value="0xF5A76B">@Strings.ColorOrange</listEntry>
+            <listEntry value="0xF2E58A">@Strings.ColorYellow</listEntry>
+            <listEntry value="0xFFFFFF">@Strings.ColorBrightWhite</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.TimeColor" title="@Strings.TimeColorTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ColorDefault</listEntry>
+            <listEntry value="0xB6D4C3">@Strings.ColorSage</listEntry>
+            <listEntry value="0xD7C3B0">@Strings.ColorSand</listEntry>
+            <listEntry value="0xE2A199">@Strings.ColorCoral</listEntry>
+            <listEntry value="0xDBE3EE">@Strings.ColorWhite</listEntry>
+            <listEntry value="0xA9C8E8">@Strings.ColorSky</listEntry>
+            <listEntry value="0xE9C46A">@Strings.ColorAmber</listEntry>
+            <listEntry value="0xC5B4E3">@Strings.ColorLavender</listEntry>
+            <listEntry value="0xECA9C0">@Strings.ColorRose</listEntry>
+            <listEntry value="0x8EDDC8">@Strings.ColorMint</listEntry>
+            <listEntry value="0x7EB5F2">@Strings.ColorBlue</listEntry>
+            <listEntry value="0xF5A76B">@Strings.ColorOrange</listEntry>
+            <listEntry value="0xF2E58A">@Strings.ColorYellow</listEntry>
+            <listEntry value="0xFFFFFF">@Strings.ColorBrightWhite</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.DateColor" title="@Strings.DateColorTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ColorDefault</listEntry>
+            <listEntry value="0xB6D4C3">@Strings.ColorSage</listEntry>
+            <listEntry value="0xD7C3B0">@Strings.ColorSand</listEntry>
+            <listEntry value="0xE2A199">@Strings.ColorCoral</listEntry>
+            <listEntry value="0xDBE3EE">@Strings.ColorWhite</listEntry>
+            <listEntry value="0xA9C8E8">@Strings.ColorSky</listEntry>
+            <listEntry value="0xE9C46A">@Strings.ColorAmber</listEntry>
+            <listEntry value="0xC5B4E3">@Strings.ColorLavender</listEntry>
+            <listEntry value="0xECA9C0">@Strings.ColorRose</listEntry>
+            <listEntry value="0x8EDDC8">@Strings.ColorMint</listEntry>
+            <listEntry value="0x7EB5F2">@Strings.ColorBlue</listEntry>
+            <listEntry value="0xF5A76B">@Strings.ColorOrange</listEntry>
+            <listEntry value="0xF2E58A">@Strings.ColorYellow</listEntry>
+            <listEntry value="0xFFFFFF">@Strings.ColorBrightWhite</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.DataColor" title="@Strings.DataColorTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ColorDefault</listEntry>
+            <listEntry value="0xB6D4C3">@Strings.ColorSage</listEntry>
+            <listEntry value="0xD7C3B0">@Strings.ColorSand</listEntry>
+            <listEntry value="0xE2A199">@Strings.ColorCoral</listEntry>
+            <listEntry value="0xDBE3EE">@Strings.ColorWhite</listEntry>
+            <listEntry value="0xA9C8E8">@Strings.ColorSky</listEntry>
+            <listEntry value="0xE9C46A">@Strings.ColorAmber</listEntry>
+            <listEntry value="0xC5B4E3">@Strings.ColorLavender</listEntry>
+            <listEntry value="0xECA9C0">@Strings.ColorRose</listEntry>
+            <listEntry value="0x8EDDC8">@Strings.ColorMint</listEntry>
+            <listEntry value="0x7EB5F2">@Strings.ColorBlue</listEntry>
+            <listEntry value="0xF5A76B">@Strings.ColorOrange</listEntry>
+            <listEntry value="0xF2E58A">@Strings.ColorYellow</listEntry>
+            <listEntry value="0xFFFFFF">@Strings.ColorBrightWhite</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.MetricColor" title="@Strings.MetricColorTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ColorDefault</listEntry>
+            <listEntry value="0xB6D4C3">@Strings.ColorSage</listEntry>
+            <listEntry value="0xD7C3B0">@Strings.ColorSand</listEntry>
+            <listEntry value="0xE2A199">@Strings.ColorCoral</listEntry>
+            <listEntry value="0xDBE3EE">@Strings.ColorWhite</listEntry>
+            <listEntry value="0xA9C8E8">@Strings.ColorSky</listEntry>
+            <listEntry value="0xE9C46A">@Strings.ColorAmber</listEntry>
+            <listEntry value="0xC5B4E3">@Strings.ColorLavender</listEntry>
+            <listEntry value="0xECA9C0">@Strings.ColorRose</listEntry>
+            <listEntry value="0x8EDDC8">@Strings.ColorMint</listEntry>
+            <listEntry value="0x7EB5F2">@Strings.ColorBlue</listEntry>
+            <listEntry value="0xF5A76B">@Strings.ColorOrange</listEntry>
+            <listEntry value="0xF2E58A">@Strings.ColorYellow</listEntry>
+            <listEntry value="0xFFFFFF">@Strings.ColorBrightWhite</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.RingColor" title="@Strings.RingColorTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ColorDefault</listEntry>
+            <listEntry value="0xB6D4C3">@Strings.ColorSage</listEntry>
+            <listEntry value="0xD7C3B0">@Strings.ColorSand</listEntry>
+            <listEntry value="0xE2A199">@Strings.ColorCoral</listEntry>
+            <listEntry value="0xDBE3EE">@Strings.ColorWhite</listEntry>
+            <listEntry value="0xA9C8E8">@Strings.ColorSky</listEntry>
+            <listEntry value="0xE9C46A">@Strings.ColorAmber</listEntry>
+            <listEntry value="0xC5B4E3">@Strings.ColorLavender</listEntry>
+            <listEntry value="0xECA9C0">@Strings.ColorRose</listEntry>
+            <listEntry value="0x8EDDC8">@Strings.ColorMint</listEntry>
+            <listEntry value="0x7EB5F2">@Strings.ColorBlue</listEntry>
+            <listEntry value="0xF5A76B">@Strings.ColorOrange</listEntry>
+            <listEntry value="0xF2E58A">@Strings.ColorYellow</listEntry>
+            <listEntry value="0xFFFFFF">@Strings.ColorBrightWhite</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.ChartHours" title="@Strings.ChartHoursTitle">
@@ -39,6 +143,9 @@
     <setting propertyKey="@Properties.ShowSeconds" title="@Strings.ShowSecondsTitle">
         <settingConfig type="boolean" />
     </setting>
+    <setting propertyKey="@Properties.ShowDate" title="@Strings.ShowDateTitle">
+        <settingConfig type="boolean" />
+    </setting>
     <setting propertyKey="@Properties.DateAbove" title="@Strings.DateAboveTitle">
         <settingConfig type="boolean" />
     </setting>
@@ -46,6 +153,7 @@
         <settingConfig type="list">
             <listEntry value="0">@Strings.ZoneMetrics</listEntry>
             <listEntry value="1">@Strings.ZoneChart</listEntry>
+            <listEntry value="2">@Strings.ZoneOff</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.TopChart" title="@Strings.TopChartTitle">
@@ -72,6 +180,7 @@
             <listEntry value="7">@Strings.MetricRecovery</listEntry>
             <listEntry value="8">@Strings.MetricBattery</listEntry>
             <listEntry value="9">@Strings.MetricBodyBattery</listEntry>
+            <listEntry value="10">@Strings.MetricNone</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.Top2" title="@Strings.Top2Title">
@@ -86,6 +195,7 @@
             <listEntry value="7">@Strings.MetricRecovery</listEntry>
             <listEntry value="8">@Strings.MetricBattery</listEntry>
             <listEntry value="9">@Strings.MetricBodyBattery</listEntry>
+            <listEntry value="10">@Strings.MetricNone</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.Top3" title="@Strings.Top3Title">
@@ -100,12 +210,14 @@
             <listEntry value="7">@Strings.MetricRecovery</listEntry>
             <listEntry value="8">@Strings.MetricBattery</listEntry>
             <listEntry value="9">@Strings.MetricBodyBattery</listEntry>
+            <listEntry value="10">@Strings.MetricNone</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.BottomZone" title="@Strings.BottomZoneTitle">
         <settingConfig type="list">
             <listEntry value="0">@Strings.ZoneMetrics</listEntry>
             <listEntry value="1">@Strings.ZoneChart</listEntry>
+            <listEntry value="2">@Strings.ZoneOff</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.BottomChart" title="@Strings.BottomChartTitle">
@@ -132,6 +244,7 @@
             <listEntry value="7">@Strings.MetricRecovery</listEntry>
             <listEntry value="8">@Strings.MetricBattery</listEntry>
             <listEntry value="9">@Strings.MetricBodyBattery</listEntry>
+            <listEntry value="10">@Strings.MetricNone</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.Bottom2" title="@Strings.Bottom2Title">
@@ -146,6 +259,7 @@
             <listEntry value="7">@Strings.MetricRecovery</listEntry>
             <listEntry value="8">@Strings.MetricBattery</listEntry>
             <listEntry value="9">@Strings.MetricBodyBattery</listEntry>
+            <listEntry value="10">@Strings.MetricNone</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.Bottom3" title="@Strings.Bottom3Title">
@@ -160,6 +274,7 @@
             <listEntry value="7">@Strings.MetricRecovery</listEntry>
             <listEntry value="8">@Strings.MetricBattery</listEntry>
             <listEntry value="9">@Strings.MetricBodyBattery</listEntry>
+            <listEntry value="10">@Strings.MetricNone</listEntry>
         </settingConfig>
     </setting>
 

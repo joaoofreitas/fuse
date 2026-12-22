@@ -4,12 +4,26 @@
 
 
     <string id="ColorWhite">White</string>
+    <string id="ColorBrightWhite">Bright White</string>
     <string id="AccentColorTitle">Accent Color</string>
     <string id="ChartColorTitle">Chart Color</string>
+    <string id="TimeColorTitle">Time Color</string>
+    <string id="DateColorTitle">Date Color</string>
+    <string id="DataColorTitle">Data Value Color</string>
+    <string id="MetricColorTitle">Metric Label Color</string>
+    <string id="RingColorTitle">Ring Color</string>
+    <string id="ColorDefault">Default</string>
+    <string id="ColorLavender">Lavender</string>
+    <string id="ColorRose">Rose</string>
+    <string id="ColorMint">Mint</string>
+    <string id="ColorBlue">Blue</string>
+    <string id="ColorOrange">Orange</string>
+    <string id="ColorYellow">Yellow</string>
     <string id="ColorSky">Sky</string>
     <string id="ColorAmber">Amber</string>
     <string id="ChartHoursTitle">Chart Window</string>
     <string id="ShowSecondsTitle">Show Seconds</string>
+    <string id="ShowDateTitle">Show Date</string>
     <string id="DateAboveTitle">Date Above Time</string>
     <string id="ColorSage">Sage</string>
     <string id="ColorSand">Sand</string>
@@ -31,6 +45,7 @@
     <string id="Bottom3Title">Bottom Right Metric</string>
     <string id="ZoneMetrics">3 Metrics</string>
     <string id="ZoneChart">Chart</string>
+    <string id="ZoneOff">Off</string>
     <string id="ChartHeartRate">Heart Rate</string>
     <string id="ChartPulseOx">Pulse Ox</string>
     <string id="ChartElevation">Elevation</string>
@@ -47,5 +62,6 @@
     <string id="MetricRecovery">Recovery Time</string>
     <string id="MetricBattery">Watch Battery</string>
     <string id="MetricBodyBattery">Body Battery</string>
+    <string id="MetricNone">None</string>
 
 </strings>

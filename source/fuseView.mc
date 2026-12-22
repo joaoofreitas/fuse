@@ -82,6 +82,11 @@ class fuseView extends WatchUi.WatchFace {
         return dc.getTextWidthInPixels(value, font);
     }
 
+    private function configuredColor(key as String, fallback as Number) as Number {
+        var color = Application.Properties.getValue(key) as Number;
+        return color == 0 ? fallback : color;
+    }
+
     // Bitmap glyphs are drawn 1:1, so positions are rounded to whole pixels.
     private function text(dc as Dc, left as Numeric, baseline as Numeric, font as Graphics.FontType,
                           value as String, color as Number) as Void {
@@ -334,7 +339,8 @@ class fuseView extends WatchUi.WatchFace {
     }
 
     // Metric slot setting values: 0 steps, 1 kcal, 2 VO2, 3 floors, 4 distance, 5 active minutes,
-    // 6 stress, 7 recovery hours, 8 watch battery, 9 body battery. Returns [label, value, icon].
+    // 6 stress, 7 recovery hours, 8 watch battery, 9 body battery, 10 none (skipped in drawZone).
+    // Returns [label, value, icon].
     private function metric(id as Number, info as ActivityMonitor.Info, profile as UserProfile.Profile) as Array<String> {
         if (id == 1) { return ["KCAL", number(info.calories), Icons.CALORIES]; }
         if (id == 2) { return ["VO2", number(profile.vo2maxRunning), Icons.VO2]; }
@@ -368,11 +374,12 @@ class fuseView extends WatchUi.WatchFace {
 
     // Label row: 20 px icon, 5 px gap, label, centred on the column; value centred below or above.
     private function drawMetric(dc as Dc, center as Numeric, baseline as Numeric, valueBaseline as Numeric,
-                                label as String, color as Number, value as String, glyph as String) as Void {
+                                label as String, color as Number, valueColor as Number,
+                                value as String, glyph as String) as Void {
         var left = center - (20 + 5 + width(dc, label, _widgetLabelFont)) / 2.0;
         icon(dc, left, baseline - 16, _smallIconFont, 20, glyph, color);
         text(dc, left + 25, baseline, _widgetLabelFont, label, color);
-        centered(dc, center, valueBaseline, _widgetValueFont, value, ON_SURFACE);
+        centered(dc, center, valueBaseline, _widgetValueFont, value, valueColor);
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -393,8 +400,10 @@ class fuseView extends WatchUi.WatchFace {
         }
 
         // Date below (default) or above the time; the 164-296 block keeps its size and spacing.
+        // Without the date, the 95 px digits (baseline 275) sit on the screen centre.
+        var showDate = Application.Properties.getValue("ShowDate") as Boolean;
         var dateAbove = Application.Properties.getValue("DateAbove") as Boolean;
-        var timeBaseline = dateAbove ? 296 : 258;
+        var timeBaseline = showDate ? (dateAbove ? 296 : 258) : 275;
         var dateBaseline = dateAbove ? 184 : 296;
 
         if (_sleeping) {
@@ -402,7 +411,7 @@ class fuseView extends WatchUi.WatchFace {
             var dx = (clock.min % 3 - 1) * 4;
             var dy = (clock.min / 3 % 3 - 1) * 4;
             centered(dc, 227 + dx, timeBaseline + dy, _timeFont, time, AOD);
-            centered(dc, 227 + dx, dateBaseline + dy, _bodyFont, dateText, AOD);
+            if (showDate) { centered(dc, 227 + dx, dateBaseline + dy, _bodyFont, dateText, AOD); }
             return;
         }
 
@@ -410,20 +419,22 @@ class fuseView extends WatchUi.WatchFace {
         var profile = UserProfile.getProfile();
         var accent = Application.Properties.getValue("AccentColor") as Number;
 
-        drawRing(dc, accent, Application.Properties.getValue("Ring") as Number, info);
+        drawRing(dc, configuredColor("RingColor", accent), Application.Properties.getValue("Ring") as Number, info);
 
         drawZone(dc, true, now, info, profile, accent);
 
         // Time row: digits are centred; seconds hang off the right, top-aligned with a 6 px gap.
-        centered(dc, 227, timeBaseline, _timeFont, time, ON_SURFACE);
+        centered(dc, 227, timeBaseline, _timeFont, time, configuredColor("TimeColor", ON_SURFACE));
         if (Application.Properties.getValue("ShowSeconds") as Boolean) {
             text(dc, 227 + width(dc, time, _timeFont) / 2.0 + 6, timeBaseline - 66, _metricFont,
                  clock.sec.format("%02d"), accent);
         }
         // Date row: date centred under the time digits; dot and 28 px alarm icon hang off the right
         // with 12 px gaps. Next-alarm time has no Connect IQ API.
-        centered(dc, 227, dateBaseline, _bodyFont, dateText, ON_SURFACE_VARIANT);
-        if (System.getDeviceSettings().alarmCount > 0) {
+        if (showDate) {
+            centered(dc, 227, dateBaseline, _bodyFont, dateText, configuredColor("DateColor", ON_SURFACE_VARIANT));
+        }
+        if (showDate && System.getDeviceSettings().alarmCount > 0) {
             var dotLeft = 227 + width(dc, dateText, _bodyFont) / 2.0 + 12;
             text(dc, dotLeft, dateBaseline, _bodyFont, "\u00b7", OUTLINE);
             icon(dc, dotLeft + width(dc, "\u00b7", _bodyFont) + 12, dateBaseline - 24, _iconFont, 28, Icons.ALARM,
@@ -438,7 +449,9 @@ class fuseView extends WatchUi.WatchFace {
     private function drawZone(dc as Dc, top as Boolean, now as Number, info as ActivityMonitor.Info,
                               profile as UserProfile.Profile, accent as Number) as Void {
         var key = top ? "Top" : "Bottom";
-        if (Application.Properties.getValue(key + "Zone") as Number == 1) {
+        var zone = Application.Properties.getValue(key + "Zone") as Number;
+        if (zone == 2) { return; }
+        if (zone == 1) {
             var source = Application.Properties.getValue(key + "Chart") as Number;
             var history = top ? _topHistory : _bottomHistory;
             history.update(source, Application.Properties.getValue("ChartHours") as Number, now);
@@ -449,7 +462,7 @@ class fuseView extends WatchUi.WatchFace {
             var valueWidth = width(dc, header[1], _metricFont);
             var left = 227 - (28 + 6 + valueWidth + 6 + width(dc, header[2], _labelFont)) / 2.0;
             icon(dc, left, baseline - 28, _iconFont, 28, header[0], color);
-            text(dc, left + 34, baseline, _metricFont, header[1], ON_SURFACE);
+            text(dc, left + 34, baseline, _metricFont, header[1], configuredColor("DataColor", ON_SURFACE));
             text(dc, left + 40 + valueWidth, baseline, _labelFont, header[2], color);
             if (source == 5 && history.latest == null && history.daysLeft > 0) {
                 centered(dc, 227, (top ? 104 : 308) + 28, _labelFont,
@@ -468,13 +481,18 @@ class fuseView extends WatchUi.WatchFace {
         // values above labels, mirroring the bottom row.
         var columns = [119, 227, 335];
         var colors = [accent, SECONDARY, TERTIARY];
+        var metricColor = Application.Properties.getValue("MetricColor") as Number;
+        var valueColor = configuredColor("DataColor", ON_SURFACE);
         for (var slot = 0; slot < 3; slot += 1) {
-            var shown = metric(Application.Properties.getValue(key + (slot + 1)) as Number, info, profile);
+            var id = Application.Properties.getValue(key + (slot + 1)) as Number;
+            if (id == 10) { continue; }
+            var shown = metric(id, info, profile);
             var outer = slot == 1 ? 0 : 32;
+            var color = metricColor == 0 ? colors[slot] : metricColor;
             if (top) {
-                drawMetric(dc, columns[slot], 118 + outer, 92 + outer, shown[0], colors[slot], shown[1], shown[2]);
+                drawMetric(dc, columns[slot], 118 + outer, 92 + outer, shown[0], color, valueColor, shown[1], shown[2]);
             } else {
-                drawMetric(dc, columns[slot], 356 - outer, 388 - outer, shown[0], colors[slot], shown[1], shown[2]);
+                drawMetric(dc, columns[slot], 356 - outer, 388 - outer, shown[0], color, valueColor, shown[1], shown[2]);
             }
         }
     }
