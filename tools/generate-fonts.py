@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Generate the FR970 bitmap text and icon fonts with fontbm.
+"""Generate bitmap text and icon fonts for each supported display size.
 
-Sizes come from the Stitch design, which renders the 454 px watch display at
-392 CSS px, so every CSS size is multiplied by 454 / 392 and rounded to whole
-device pixels. Glyphs are rendered 1:1 at that size and are never scaled.
+The 454 px layout is the baseline. Each other size gets its own font atlas,
+with glyph sizes scaled and rounded to whole pixels for 1:1 rendering.
 
 Text uses Barlow Condensed. Icons use Material Symbols Outlined, as in Stitch,
 instanced at the axes Stitch renders (weight 500, optical size 20, grade 0).
@@ -36,6 +35,7 @@ from fontTools.varLib import instancer
 
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / "resources" / "fonts"
+DISPLAY_SIZES = (360, 390, 416, 454, 466)
 ICON_SOURCE = FONTS / "MaterialSymbolsOutlined-subset.ttf"
 ICON_MODULE = ROOT / "source" / "fuseIcons.mc"
 UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -134,16 +134,16 @@ def exact_advances(text: str, font_file: Path, size: int, tracking: int) -> str:
     return re.sub(r"char id=(\d+)\s.*?xadvance=-?\d+", advance, text)
 
 
-def run_fontbm(fontbm: str, font_file: Path, name: str, size: int, chars: str, tracking: int) -> str:
+def run_fontbm(fontbm: str, font_file: Path, output: Path, name: str, size: int, chars: str, tracking: int) -> str:
     codes = ",".join(str(ord(c)) for c in sorted(set(chars)))
     subprocess.run([
-        fontbm, "--font-file", str(font_file), "--output", str(FONTS / name),
+        fontbm, "--font-file", str(font_file), "--output", str(output / name),
         "--font-size", str(size), "--chars", codes, "--data-format", "txt",
         "--texture-name-suffix", "none", "--background-color", "0,0,0",
         "--spacing-horiz", "1", "--spacing-vert", "1", "--max-texture-count", "1",
         "--texture-size", "64x64,128x64,128x128,256x128,256x256,512x256,512x512",
     ], check=True)
-    return exact_advances((FONTS / f"{name}.fnt").read_text(), font_file, size, tracking)
+    return exact_advances((output / f"{name}.fnt").read_text(), font_file, size, tracking)
 
 
 def subset_icons(full_font: Path) -> None:
@@ -203,20 +203,29 @@ def main() -> None:
         subset_icons(args.subset_from)
 
     with tempfile.TemporaryDirectory() as temp:
-        for name, source, size, chars, tabular, tracking in SPECS:
-            font_file = FONTS / source
-            if tabular:
-                font_file = Path(temp) / f"{name}.ttf"
-                freeze_tabular(FONTS / source, font_file)
-            (FONTS / f"{name}.fnt").write_text(run_fontbm(fontbm, font_file, name, size, chars, tracking))
-            print(f"{name}: {source} {size}px, tracking {tracking}px")
-
         icons = Path(temp) / "icons.ttf"
         icon_font(icons)
-        for name, size in ICON_SPECS:
-            text = run_fontbm(fontbm, icons, name, size, ICON_LETTERS[:len(ICONS)], 0)
-            (FONTS / f"{name}.fnt").write_text(align_icon_box(text, size))
-            print(f"{name}: Material Symbols {size}px, {len(ICONS)} icons")
+        for display in DISPLAY_SIZES:
+            output = FONTS if display == 454 else ROOT / f"resources-round-{display}x{display}" / "fonts"
+            output.mkdir(parents=True, exist_ok=True)
+            if display != 454:
+                shutil.copyfile(FONTS / "fonts.xml", output / "fonts.xml")
+            for name, source, base_size, chars, tabular, tracking in SPECS:
+                size = round(base_size * display / 454)
+                font_file = FONTS / source
+                if tabular:
+                    font_file = Path(temp) / f"{name}.ttf"
+                    freeze_tabular(FONTS / source, font_file)
+                (output / f"{name}.fnt").write_text(
+                    run_fontbm(fontbm, font_file, output, name, size, chars, tracking)
+                )
+                print(f"{display} {name}: {source} {size}px, tracking {tracking}px")
+
+            for name, base_size in ICON_SPECS:
+                size = round(base_size * display / 454)
+                text = run_fontbm(fontbm, icons, output, name, size, ICON_LETTERS[:len(ICONS)], 0)
+                (output / f"{name}.fnt").write_text(align_icon_box(text, size))
+                print(f"{display} {name}: Material Symbols {size}px, {len(ICONS)} icons")
     write_icon_module()
 
 

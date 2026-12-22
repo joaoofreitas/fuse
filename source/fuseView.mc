@@ -78,8 +78,8 @@ class fuseView extends WatchUi.WatchFace {
         return Math.floor(value + 0.5).toNumber();
     }
 
-    private function width(dc as Dc, value as String, font as Graphics.FontType) as Number {
-        return dc.getTextWidthInPixels(value, font);
+    private function width(dc as Dc, value as String, font as Graphics.FontType) as Float {
+        return dc.getTextWidthInPixels(value, font) / _scale;
     }
 
     private function configuredColor(key as String, fallback as Number) as Number {
